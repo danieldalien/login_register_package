@@ -1,12 +1,12 @@
 # Dependencies
-dependencies:
-  bloc: ^8.1.2
-  csc_picker: ^0.2.7
-  equatable: ^2.0.5
-  firebase_auth: ^4.16.0
-  flutter:
-    sdk: flutter
-  flutter_secure_storage: ^9.0.0
+dependencies:<br>
+  bloc: ^8.1.2<br>
+  csc_picker: ^0.2.7<br>
+  equatable: ^2.0.5<br>
+  firebase_auth: ^4.16.0<br>
+  flutter:<br>
+    sdk: flutter<br>
+  flutter_secure_storage: ^9.0.0<br>
 
 
 # MyLoginScreen Class Documentation
@@ -15,25 +15,25 @@ dependencies:
 MyLoginScreen is a StatefulWidget in a Flutter application designed for user authentication. It serves as the initial screen where users can log in using their credentials, register for a new account, or reset their password. The class encapsulates the UI elements and logic necessary for these functionalities, integrating closely with Firebase Authentication for secure user management.
 
 ## Constructors
-MyLoginScreen({
-  required this.firebaseAuth,
-  required this.screenTitle,
-  required this.screenSubTitle,
-  required this.screenBackgroundImage,
-  required this.showRememberMe,
-  required this.onLogin,
-  required this.onRegister,
-  super.key,
-})
-firebaseAuth: An instance of FirebaseAuth for handling authentication tasks.
-screenTitle: The main title displayed on the login screen.
-screenSubTitle: A subtitle providing additional information or context.
-screenBackgroundImage: The path to an image file used as the background for the login screen.
-showRememberMe: A boolean indicating whether the "Remember Me" checkbox should be displayed.
-onLogin: Callback function executed upon successful login.
-onRegister: Callback function to navigate to the registration screen.
-rememberMeCheckBox: Tracks the state of the "Remember Me" checkbox.
-emailController, passwordController: TextEditingController instances for managing user input in email and password fields.
+MyLoginScreen({<br>
+  required this.firebaseAuth,<br>
+  required this.screenTitle,<br>
+  required this.screenSubTitle,<br>
+  required this.screenBackgroundImage,<br>
+  required this.showRememberMe,<br>
+  required this.onLogin,<br>
+  required this.onRegister,<br>
+  super.key,<br>
+})<br>
+firebaseAuth:<br> An instance of FirebaseAuth for handling authentication tasks.<br>
+screenTitle:<br> The main title displayed on the login screen.<br>
+screenSubTitle:<br> A subtitle providing additional information or context.<br>
+screenBackgroundImage:<br> The path to an image file used as the background for the login screen.<br>
+showRememberMe:<br> A boolean indicating whether the "Remember Me" checkbox should be displayed.<br>
+onLogin:<br> Callback function executed upon successful login.<br>
+onRegister:<br> Callback function to navigate to the registration screen.<br>
+rememberMeCheckBox:<br> Tracks the state of the "Remember Me" checkbox.<br>
+emailController, passwordController:<br> TextEditingController instances for managing user input in email and password fields.<br>
 
 # Methods
 _onLogin()
@@ -53,9 +53,9 @@ _onRememberMe()
 Updates the state to reflect changes in the "Remember Me" checkbox.
 
 ## Lifecycle Methods
-initState(): Initializes the state of the widget.
-dispose(): Disposes of the TextEditingController instances to free up resources.
-UI Build Method
+initState():<br> Initializes the state of the widget.<br>
+dispose():<br> Disposes of the TextEditingController instances to free up resources.<br>
+# UI Build Method
 The build() method constructs the UI of the login screen, incorporating a background image, form fields for email and password, a "Remember Me" checkbox, and buttons for login, registration, and password reset. The UI elements are styled according to the app's design guidelines, ensuring a cohesive and user-friendly experience.
 
 ## Usage
@@ -80,16 +80,17 @@ firebaseAuth: An instance of FirebaseAuth used for registering the user.
 onRegister: A callback function that's called after successful registration. It passes user information back to the caller.
 
 ## Properties
-_firstNameController, _lastNameController, _emailController, _passwordController, _passwordVerificationController, _phoneNumberController, _companyController: TextEditingController instances for handling input in form fields.
-countryValue: A string that holds the currently selected country from the country selector dropdown.
-errorTextMap: A map holding error messages for each input field, facilitating validation feedback.
+_firstNameController, _lastNameController, _emailController, _passwordController, _passwordVerificationController, _phoneNumberController, _companyController:<br> TextEditingController instances for handling input in form fields.<br>
+countryValue:<br> A string that holds the currently selected country from the country selector dropdown.<br>
+errorTextMap:<br> A map holding error messages for each input field, facilitating validation feedback.<br>
 
 ## Methods
-_onCancel(): Navigates back to the previous screen without performing any action.
-_onSignUpToFirebase({required String email, required String password}): Asynchronously signs up the user to Firebase with the provided email and password. Returns an error message if the registration fails.
-_onRegister(...): Validates the input fields and, if valid, attempts to register the user using Firebase Authentication. Shows dialogues based on the outcome (success or failure).
-Widgets
-build(BuildContext context): Builds the registration screen UI including form fields for user input, a 'Register' button to submit the form, and a 'Cancel' button to return to the previous screen.
+_onCancel():<br> Navigates back to the previous screen without performing any action.<br>
+_onSignUpToFirebase({required String email, required String password}):<br> Asynchronously signs up the user to Firebase with the provided email and password. Returns an error message if the registration fails.<br>
+_onRegister(...):<br> Validates the input fields and, if valid, attempts to register the user using Firebase Authentication. Shows dialogues based on the outcome (success or failure).<br>
+
+# Widgets
+build(BuildContext context):<br> Builds the registration screen UI including form fields for user input, a 'Register' button to submit the form, and a 'Cancel' button to return to the previous screen.
 
 ## Usage
 To use MyRegisterScreen, navigate to it from any part of your Flutter app where user registration is required. Ensure to pass all required parameters including screenTitle, screenSubTitle, screenBackgroundImage, firebaseAuth, and onRegister callback function.
