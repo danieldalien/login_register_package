@@ -1,0 +1,111 @@
+
+import 'package:flutter/material.dart';
+import 'package:td_login_register/Widgets/buttons.dart';
+
+class MyDialogs {
+
+  ///
+  /// Displays an error dialog with the specified [title] and [message].
+  ///
+  /// The [iconData] and [iconColor] parameters can be used to customize the icon displayed in the dialog.
+  /// The [onPressed] parameter is a callback function that will be called when the "OK" button is pressed.
+  /// The [borderColor] parameter is used to customize the border color of the dialog.
+  /// The [buttonText] parameter is used to customize the text of the "OK" button.
+  ///
+  static errorDialog({
+    required BuildContext context,
+    required String title,
+    required String message,
+    IconData iconData = Icons.error_outline,
+    Color iconColor = Colors.red,
+    VoidCallback? onPressed,
+    Color borderColor = Colors.red,
+    String buttonText = 'OK',
+  }) {
+    onPressed ??= () => Navigator.of(context).pop();
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10.0),
+          ),
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.35,
+            padding: const EdgeInsets.all(16.0),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10.0),
+              border: Border.all(
+                color: borderColor,
+                width: 2.0,
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  iconData,
+                  color: iconColor,
+                  size: 48.0,
+                ),
+                const SizedBox(height: 16.0),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 18.0,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8.0),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 14.0,
+                  ),
+                ),
+                const SizedBox(height: 16.0),
+                Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Container(),
+                      Expanded(
+                        child: MyButtons.dialogElevatedButton(text: 'Ok', context: context, onPressed: onPressed),
+                      ),
+                      Container(),
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  ///
+  static infoDialog({
+    required BuildContext context,
+    required String title,
+    required String message,
+    IconData iconData = Icons.info_outline,
+    Color iconColor = Colors.amber,
+    VoidCallback? onPressed,
+    Color borderColor = Colors.amber,
+    String buttonText = 'OK',
+  }) {
+    return errorDialog(
+      context: context,
+      title: title,
+      message: message,
+      iconData: iconData,
+      iconColor: iconColor,
+      onPressed: onPressed,
+      borderColor: borderColor,
+      buttonText: buttonText,
+    );
+  }
+}

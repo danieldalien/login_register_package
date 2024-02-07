@@ -1,0 +1,335 @@
+// ignore_for_file: use_build_context_synchronously
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:td_login_register/Design/my_general_design.dart';
+import 'package:td_login_register/Utility/my_validators.dart';
+import 'package:td_login_register/Widgets/buttons.dart';
+import 'package:td_login_register/Widgets/dialogs.dart';
+import 'package:td_login_register/Widgets/formular_input_widgets.dart';
+
+class MyRegisterScreen extends StatefulWidget {
+  final String screenTitle;
+  final String screenSubTitle;
+  final String screenBackgroundImage;
+
+  final FirebaseAuth firebaseAuth;
+
+  final Function({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+    required String company,
+    required String phoneNumber,
+    required String country,
+  }) onRegister;
+  const MyRegisterScreen({
+    required this.screenTitle,
+    required this.screenSubTitle,
+    required this.screenBackgroundImage,
+    required this.firebaseAuth,
+    required this.onRegister,
+    super.key,
+  });
+
+  @override
+  State<MyRegisterScreen> createState() => _MyRegisterScreenState();
+}
+
+class _MyRegisterScreenState extends State<MyRegisterScreen> {
+  final TextEditingController _firstNameController = TextEditingController();
+  final TextEditingController _lastNameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _passwordVerificationController = TextEditingController();
+  final TextEditingController _phoneNumberController = TextEditingController();
+  final TextEditingController _companyController = TextEditingController();
+  String countryValue = 'Germany';
+
+  /// A map that stores error text for various fields in the registration form.
+  /// The keys represent the field names, and the values represent the corresponding error text.
+  Map<String, String?> errorTextMap = {
+    'firstName': null,
+    'lastName': null,
+    'email': null,
+    'password': null,
+    'passwordVerification': null,
+    'phoneNumber': null,
+    'company': null,
+  };
+
+  /// Pops back to login screen
+  void _onCancel() {
+    Navigator.pop(context);
+  }
+
+  /// Signs up a user to Firebase with the provided email and password.
+  /// Returns a [String] representing an error message if an exception occurs,
+  /// otherwise returns null.
+  Future<String?> _onSignUpToFirebase({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      UserCredential userCredential = await widget.firebaseAuth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      User? user = userCredential.user;
+
+      // If the user is not null, we return the user
+      if (user != null) {
+        // Send Verification Email
+        await user.sendEmailVerification();
+        return null;
+      }
+      else{
+        return 'User is null';
+      }
+    } on FirebaseAuthException catch (e) {
+      return e.message;
+    } catch (e) {
+      return e.toString();
+    }
+  }
+
+  ///
+  /// Handles the registration process.
+  ///
+  /// This method takes in various parameters such as [firstName], [lastName], [email], [password],
+  /// [passwordVerification], [phoneNumber], [company], and [country] to perform the registration.
+  /// It validates the input fields using the [MyValidators] class and stores any error messages
+  /// in the [errorTextMap]. If there are any errors, it returns early.
+  ///
+  /// If there are no errors, it attempts to sign up the user to Firebase using the provided [email]
+  /// and [password]. If there is an error during the sign-up process, it displays an error dialog
+  /// to the user. Otherwise, it calls the [onRegister] function from the parent widget with the
+  /// provided registration details.
+  ///   
+  void _onRegister({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String password,
+    required String passwordVerification,
+    required String phoneNumber,
+    required String company,
+    required String country,
+  }) async {
+    email = email.trim();
+    email = email.toLowerCase();
+
+    errorTextMap['firstName'] = MyValidators.validateFieldNotEmty(firstName, 'first name');
+    errorTextMap['lastName'] = MyValidators.validateFieldNotEmty(lastName, 'last name');
+    errorTextMap['email'] = MyValidators.validateEmail(email);
+    if(errorTextMap['email'] == null){
+      errorTextMap['email'] = MyValidators.isValidFirebaseKey(email);
+    }
+    errorTextMap['password'] = MyValidators.validatePassword(password, passwordVerification);
+    errorTextMap['company'] = MyValidators.validateFieldNotEmty(company, 'company');
+
+    // Check if there are any errors
+    errorTextMap.forEach((key, value) {
+      if (value != null) {
+        // There is an error so we return
+        setState(() {});
+        return;
+      }
+    });
+
+    // If there are no errors, we will try to sign up to firebase
+    String? res = await _onSignUpToFirebase(email: email, password: password);
+
+    if (res != null) {
+      // There was an error, we display it to user
+      MyDialogs.errorDialog(context: context, title: 'Failure', message: res);
+      return;
+    } else{
+      MyDialogs.infoDialog(context: context, title: 'Success', message: 'Please check your email for verification');
+    }
+
+    // Now call the onRegister function from the parent widget
+    widget.onRegister(
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      password: password,
+      company: company,
+      phoneNumber: phoneNumber,
+      country: country,
+    );
+    // Pop back to login screen
+    Navigator.pop(context);
+  }
+
+  ///
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  ///
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _passwordVerificationController.dispose();
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _phoneNumberController.dispose();
+    _companyController.dispose();
+    super.dispose();
+  }
+
+  /// Builds the register screen widget.
+  ///
+  /// This widget displays a registration form with various input fields such as first name, last name, email, password, etc.
+  /// The user can enter their information and register by clicking the "Register" button.
+  /// The widget also provides a "Cancel" button to cancel the registration process.
+  ///
+  /// The [widget] parameter contains the necessary data for rendering the screen, such as the background image, title, and subtitle.
+  ///
+  /// Returns a [Material] widget containing the register screen UI.
+  /// 
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      child: Container(
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage(widget.screenBackgroundImage),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: Center(
+          child: SingleChildScrollView(
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: Container(),
+                ),
+                Expanded(
+                  flex: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(35),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.8),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Center(
+                          child: Text(
+                            widget.screenTitle,
+                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        Center(
+                          child: Text(
+                            widget.screenSubTitle,
+                            style: const TextStyle(fontSize: 16),
+                          ),
+                        ),
+                        MyGeneralDesign.heightSpacer(),
+                        MyFormularInputWidgets.formTextField(
+                          hintText: 'Enter First Name',
+                          controller: _firstNameController,
+                          errorText: errorTextMap['firstName'],
+                          autofocus: true,
+                        ),
+                        MyGeneralDesign.heightSpacer(),
+                        // Enter Last Name
+                        MyFormularInputWidgets.formTextField(
+                          hintText: 'Enter Last Name',
+                          controller: _lastNameController,
+                          errorText: errorTextMap['lastName'],
+                        ),
+                        MyGeneralDesign.heightSpacer(),
+                        // Enter Email
+                        MyFormularInputWidgets.formTextField(
+                          hintText: 'Enter Email',
+                          controller: _emailController,
+                          errorText: errorTextMap['email'],
+                        ),
+                        MyGeneralDesign.heightSpacer(),
+                        MyFormularInputWidgets.formTextField(
+                          hintText: 'Enter Company Name',
+                          controller: _companyController,
+                          errorText: errorTextMap['company'],
+                        ),
+                        MyGeneralDesign.heightSpacer(),
+                        MyFormularInputWidgets.formTextField(
+                          hintText: 'Phone Number (optional)',
+                          controller: _phoneNumberController,
+                        ),
+                        MyGeneralDesign.heightSpacer(),
+                        MyFormularInputWidgets.formTextField(
+                          hintText: 'Enter Password',
+                          controller: _passwordController,
+                          obscureText: true,
+                          errorText: errorTextMap['password'],
+                        ),
+                        MyGeneralDesign.heightSpacer(),
+                        MyFormularInputWidgets.formTextField(
+                          hintText: 'Enter Password Again',
+                          controller: _passwordVerificationController,
+                          obscureText: true,
+                        ),
+                        MyGeneralDesign.heightSpacer(),
+                        MyFormularInputWidgets.myCountrySelector(
+                          countryValue: countryValue,
+                          onCountryChanged: (p0) {
+                            setState(() {
+                              countryValue = p0;
+                            });
+                          },
+                        ),
+                        MyGeneralDesign.heightSpacer(multiplicator: 2),
+                        Center(
+                          child: Column(
+                            children: [
+                              MyButtons.cupertinoIconButton(
+                                marginValue: 0,
+                                onPressed: () => _onRegister(
+                                  firstName: _firstNameController.text,
+                                  lastName: _lastNameController.text,
+                                  email: _emailController.text,
+                                  password: _passwordController.text,
+                                  passwordVerification: _passwordVerificationController.text,
+                                  phoneNumber: _phoneNumberController.text,
+                                  company: _companyController.text,
+                                  country: countryValue,
+                                ),
+                                icon: Icons.app_registration,
+                                text: 'Register',
+                              ),
+                              MyGeneralDesign.heightSpacer(),
+                              MyButtons.cupertinoIconButton(
+                                marginValue: 0,
+                                onPressed: _onCancel,
+                                icon: Icons.cancel,
+                                text: 'Cancel',
+                              ),
+                            ],
+                          ),
+                        ),
+                        MyGeneralDesign.heightSpacer(multiplicator: 2),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 1,
+                  child: Container(),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

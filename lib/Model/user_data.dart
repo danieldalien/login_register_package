@@ -1,0 +1,4 @@
+class MyUserData{
+
+  MyUserData.empty();
+}
