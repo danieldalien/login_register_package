@@ -25,36 +25,57 @@ MyLoginScreen({<br>
   required this.onRegister,<br>
   super.key,<br>
 })<br>
-firebaseAuth:<br> An instance of FirebaseAuth for handling authentication tasks.<br>
-screenTitle:<br> The main title displayed on the login screen.<br>
-screenSubTitle:<br> A subtitle providing additional information or context.<br>
-screenBackgroundImage:<br> The path to an image file used as the background for the login screen.<br>
-showRememberMe:<br> A boolean indicating whether the "Remember Me" checkbox should be displayed.<br>
-onLogin:<br> Callback function executed upon successful login.<br>
-onRegister:<br> Callback function to navigate to the registration screen.<br>
-rememberMeCheckBox:<br> Tracks the state of the "Remember Me" checkbox.<br>
-emailController, passwordController:<br> TextEditingController instances for managing user input in email and password fields.<br>
+### firebaseAuth:
+An instance of FirebaseAuth for handling authentication tasks.
+
+### screenTitle:
+The main title displayed on the login screen.<br>
+
+### screenSubTitle:
+A subtitle providing additional information or context.<br>
+
+### screenBackgroundImage:
+The path to an image file used as the background for the login screen.<br>
+
+### showRememberMe:
+A boolean indicating whether the "Remember Me" checkbox should be displayed.<br>
+
+### onLogin:
+Callback function executed upon successful login.<br>
+
+### onRegister:
+Callback function to navigate to the registration screen.<br>
+
+### rememberMeCheckBox:
+Tracks the state of the "Remember Me" checkbox.<br>
+
+### emailController, passwordController:
+TextEditingController instances for managing user input in email and password fields.<br>
 
 # Methods
-_onLogin()
+### _onLogin()
 
 Handles the login process by validating user input and attempting to authenticate with Firebase. On successful authentication, it checks for email verification and proceeds with the provided onLogin callback. Errors during the login process are handled and displayed to the user through dialogues.
 
-_onRegister()
+### _onRegister()
 
 Navigates to the MyRegisterScreen, facilitating user registration. It passes necessary data including screen titles and FirebaseAuth instance to the registration screen.
 
-_onForgotPassword()
+### _onForgotPassword()
 
 Sends a password reset email to the provided address. Utilizes Firebase's sendPasswordResetEmail method and provides user feedback through dialogues.
 
-_onRememberMe()
+### _onRememberMe()
 
 Updates the state to reflect changes in the "Remember Me" checkbox.
 
 ## Lifecycle Methods
-initState():<br> Initializes the state of the widget.<br>
-dispose():<br> Disposes of the TextEditingController instances to free up resources.<br>
+### initState():
+Initializes the state of the widget.<br>
+
+### dispose():
+Disposes of the TextEditingController instances to free up resources.<br>
+
 # UI Build Method
 The build() method constructs the UI of the login screen, incorporating a background image, form fields for email and password, a "Remember Me" checkbox, and buttons for login, registration, and password reset. The UI elements are styled according to the app's design guidelines, ensuring a cohesive and user-friendly experience.
 
