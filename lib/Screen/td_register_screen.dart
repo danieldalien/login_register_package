@@ -83,8 +83,7 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
         // Send Verification Email
         await user.sendEmailVerification();
         return null;
-      }
-      else{
+      } else {
         return 'User is null';
       }
     } on FirebaseAuthException catch (e) {
@@ -106,8 +105,9 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
   /// and [password]. If there is an error during the sign-up process, it displays an error dialog
   /// to the user. Otherwise, it calls the [onRegister] function from the parent widget with the
   /// provided registration details.
-  ///   
+  ///
   void _onRegister({
+    required BuildContext context,
     required String firstName,
     required String lastName,
     required String email,
@@ -117,13 +117,14 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
     required String company,
     required String country,
   }) async {
+    bool hasError = false;
     email = email.trim();
     email = email.toLowerCase();
 
     errorTextMap['firstName'] = MyValidators.validateFieldNotEmty(firstName, 'first name');
     errorTextMap['lastName'] = MyValidators.validateFieldNotEmty(lastName, 'last name');
     errorTextMap['email'] = MyValidators.validateEmail(email);
-    if(errorTextMap['email'] == null){
+    if (errorTextMap['email'] == null) {
       errorTextMap['email'] = MyValidators.isValidFirebaseKey(email);
     }
     errorTextMap['password'] = MyValidators.validatePassword(password, passwordVerification);
@@ -132,21 +133,24 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
     // Check if there are any errors
     errorTextMap.forEach((key, value) {
       if (value != null) {
+        hasError = true;
         // There is an error so we return
         setState(() {});
         return;
       }
     });
-
+    if (hasError) {
+      return;
+    }
     // If there are no errors, we will try to sign up to firebase
     String? res = await _onSignUpToFirebase(email: email, password: password);
 
     if (res != null) {
       // There was an error, we display it to user
-      MyDialogs.errorDialog(context: context, title: 'Failure', message: res);
+      await MyDialogs.errorDialog(context: context, title: 'Failure', message: res);
       return;
-    } else{
-      MyDialogs.infoDialog(context: context, title: 'Success', message: 'Please check your email for verification');
+    } else {
+      await MyDialogs.infoDialog(context: context, title: 'Success', message: 'Please check your email for verification');
     }
 
     // Now call the onRegister function from the parent widget
@@ -191,7 +195,7 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
   /// The [widget] parameter contains the necessary data for rendering the screen, such as the background image, title, and subtitle.
   ///
   /// Returns a [Material] widget containing the register screen UI.
-  /// 
+  ///
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -294,6 +298,7 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
                               MyButtons.cupertinoIconButton(
                                 marginValue: 0,
                                 onPressed: () => _onRegister(
+                                  context: context,
                                   firstName: _firstNameController.text,
                                   lastName: _lastNameController.text,
                                   email: _emailController.text,
