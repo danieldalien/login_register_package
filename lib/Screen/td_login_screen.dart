@@ -5,6 +5,7 @@ library td_login_register;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:td_login_register/Design/my_general_design.dart';
 import 'package:td_login_register/Screen/td_register_screen.dart';
 import 'package:td_login_register/Utility/my_secure_storage.dart';
@@ -62,9 +63,12 @@ class MyLoginScreen extends StatefulWidget {
 
 class _MyLoginScreenState extends State<MyLoginScreen> {
   final MySecureStorage _mySecureStorage = MySecureStorage();
+  FocusNode _focusNode = FocusNode();
   bool rememberMeCheckBox = false;
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController emailController = TextEditingController(text:'daniel.hoenen@trailerdynamics.de');
+  final TextEditingController passwordController = TextEditingController(text:'123456');
+  //final TextEditingController emailController = TextEditingController(text: '');
+  //final TextEditingController passwordController = TextEditingController(text: '');
   late final bool _showRememberMe;
   //final TextEditingController emailController = TextEditingController(text:'daniel.hoenen@trailerdynamics.de');
   //final TextEditingController passwordController = TextEditingController(text: '1234567');
@@ -164,7 +168,6 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
             setState(() {
               rememberMeCheckBox = userData['rememberMe'];
             });
-            
           });
         }
       });
@@ -298,6 +301,13 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
     });
   }
 
+  /// Handles key event, so usre can login by pressing enter
+  void _handleKeyEvent(RawKeyEvent event){
+      if(event.logicalKey == LogicalKeyboardKey.enter){
+        _onLogin(email: emailController.text, password: passwordController.text, rememberMe: rememberMeCheckBox);
+      }
+  }
+
   /// Builds the login screen widget.
   ///
   /// This method returns a [Scaffold] widget that contains the login screen UI.
@@ -324,129 +334,133 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
               fit: BoxFit.cover,
             ),
           ),
-          child: Center(
-            child: SingleChildScrollView(
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: Container(),
-                  ),
-                  Expanded(
-                    flex: 14,
-                    child: Container(
-                      padding: const EdgeInsets.all(30),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.8),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Center(
-                            child: Text(
-                              widget.screenTitle,
-                              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          child: RawKeyboardListener(
+            focusNode: _focusNode,
+            onKey: _handleKeyEvent,
+            child: Center(
+              child: SingleChildScrollView(
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: Container(),
+                    ),
+                    Expanded(
+                      flex: 14,
+                      child: Container(
+                        padding: const EdgeInsets.all(30),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.8),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Center(
+                              child: Text(
+                                widget.screenTitle,
+                                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                              ),
                             ),
-                          ),
-                          Center(
-                            child: Text(
-                              widget.screenSubTitle,
-                              style: const TextStyle(fontSize: 16),
+                            Center(
+                              child: Text(
+                                widget.screenSubTitle,
+                                style: const TextStyle(fontSize: 16),
+                              ),
                             ),
-                          ),
-                          MyGeneralDesign.heightSpacer(multiplicator: 3),
-                          MyFormularInputWidgets.formTextField(
-                            hintText: 'Enter Email',
-                            controller: emailController,
-                            autofocus: true,
-                          ),
-                          MyGeneralDesign.heightSpacer(multiplicator: 3),
-                          MyFormularInputWidgets.formTextField(hintText: 'Enter Password', obscureText: true, controller: passwordController),
-                          MyGeneralDesign.heightSpacer(multiplicator: 4),
-
-                          // Remember Me
-                          Visibility(
-                            visible: _showRememberMe,
-                            child: Row(
-                              //crossAxisAlignment: CrossAxisAlignment.center,
+                            MyGeneralDesign.heightSpacer(multiplicator: 3),
+                            MyFormularInputWidgets.formTextField(
+                              hintText: 'Enter Email',
+                              controller: emailController,
+                              autofocus: true,
+                            ),
+                            MyGeneralDesign.heightSpacer(multiplicator: 3),
+                            MyFormularInputWidgets.formTextField(hintText: 'Enter Password', obscureText: true, controller: passwordController),
+                            MyGeneralDesign.heightSpacer(multiplicator: 4),
+            
+                            // Remember Me
+                            Visibility(
+                              visible: _showRememberMe,
+                              child: Row(
+                                //crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  const Padding(
+                                    padding: EdgeInsets.only(left: 8.0),
+                                    child: Text(
+                                      'RememberMe',
+                                      style: TextStyle(color: Colors.black),
+                                    ),
+                                  ),
+                                  Checkbox(
+                                    onChanged: (bool? value) {
+                                      _onRememberMe(rememberMe: value);
+                                    },
+                                    value: rememberMeCheckBox,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            MyGeneralDesign.heightSpacer(multiplicator: 4),
+                            Center(
+                              //padding: const EdgeInsets.only(left: 500),
+                              child: Column(
+                                //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  MyButtons.cupertinoIconButton(
+                                    marginValue: 20,
+                                    onPressed: () => _onLogin(email: emailController.text, password: passwordController.text, rememberMe: rememberMeCheckBox),
+                                    icon: Icons.login,
+                                    text: 'Login',
+                                  ),
+                                ],
+                              ),
+                            ),
+                            MyGeneralDesign.heightSpacer(multiplicator: 4),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Padding(
-                                  padding: EdgeInsets.only(left: 8.0),
-                                  child: Text(
-                                    'RememberMe',
-                                    style: TextStyle(color: Colors.black),
+                                TextButton(
+                                  onPressed: () => _onRegister(
+                                    context: context,
+                                    screenTitle: widget.screenTitle,
+                                    screenSubTitle: widget.screenSubTitle,
+                                    screenBackgroundImage: widget.screenBackgroundImage,
+                                    onRegister: widget.onRegister,
+                                  ),
+                                  style: const ButtonStyle(),
+                                  child: const Text(
+                                    'Register',
+                                    textAlign: TextAlign.left,
+                                    style: TextStyle(
+                                      decoration: TextDecoration.underline,
+                                      color: Color(0xff4c505b),
+                                      fontSize: 18,
+                                    ),
                                   ),
                                 ),
-                                Checkbox(
-                                  onChanged: (bool? value) {
-                                    _onRememberMe(rememberMe: value);
-                                  },
-                                  value: rememberMeCheckBox,
+                                TextButton(
+                                  onPressed: () => _onForgotPassword(email: emailController.text),
+                                  child: const Text(
+                                    'ForgotPassword',
+                                    style: TextStyle(
+                                      decoration: TextDecoration.underline,
+                                      color: Color(0xff4c505b),
+                                      fontSize: 18,
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                          MyGeneralDesign.heightSpacer(multiplicator: 4),
-                          Center(
-                            //padding: const EdgeInsets.only(left: 500),
-                            child: Column(
-                              //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                MyButtons.cupertinoIconButton(
-                                  marginValue: 20,
-                                  onPressed: () => _onLogin(email: emailController.text, password: passwordController.text, rememberMe: rememberMeCheckBox),
-                                  icon: Icons.login,
-                                  text: 'Login',
-                                ),
-                              ],
-                            ),
-                          ),
-                          MyGeneralDesign.heightSpacer(multiplicator: 4),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              TextButton(
-                                onPressed: () => _onRegister(
-                                  context: context,
-                                  screenTitle: widget.screenTitle,
-                                  screenSubTitle: widget.screenSubTitle,
-                                  screenBackgroundImage: widget.screenBackgroundImage,
-                                  onRegister: widget.onRegister,
-                                ),
-                                style: const ButtonStyle(),
-                                child: const Text(
-                                  'Register',
-                                  textAlign: TextAlign.left,
-                                  style: TextStyle(
-                                    decoration: TextDecoration.underline,
-                                    color: Color(0xff4c505b),
-                                    fontSize: 18,
-                                  ),
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () => _onForgotPassword(email: emailController.text),
-                                child: const Text(
-                                  'ForgotPassword',
-                                  style: TextStyle(
-                                    decoration: TextDecoration.underline,
-                                    color: Color(0xff4c505b),
-                                    fontSize: 18,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    flex: 1,
-                    child: Container(),
-                  ),
-                ],
+                    Expanded(
+                      flex: 1,
+                      child: Container(),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
