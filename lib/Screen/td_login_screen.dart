@@ -63,7 +63,7 @@ class MyLoginScreen extends StatefulWidget {
 
 class _MyLoginScreenState extends State<MyLoginScreen> {
   final MySecureStorage _mySecureStorage = MySecureStorage();
-  FocusNode _focusNode = FocusNode();
+  final FocusNode _focusNode = FocusNode();
   bool rememberMeCheckBox = false;
   final TextEditingController emailController = TextEditingController(text:'daniel.hoenen@trailerdynamics.de');
   final TextEditingController passwordController = TextEditingController(text:'123456');
@@ -204,6 +204,7 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
     required String password,
     required bool rememberMe,
   }) async {
+    MyDialogs.loadingDialog( context,  'Logging in...');
     // Normalize the email address
     email = email.trim();
     email = email.toLowerCase();
@@ -211,6 +212,7 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
     try {
       UserCredential userCredential = await widget.firebaseAuth.signInWithEmailAndPassword(email: email, password: password);
       User? user = userCredential.user;
+      Navigator.of(context).pop(); // Close the loading dialog
       if (user != null) {
         // Check if the user's email is verified
         if (user.emailVerified == false) {
@@ -224,6 +226,7 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
         }
       }
     } on FirebaseAuthException catch (e) {
+      Navigator.of(context).pop(); // Close the loading dialog
       String errorMessage = '';
       if (e.code == 'user-not-found') {
         errorMessage = 'No user found for that email.';
@@ -234,6 +237,7 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
       }
       MyDialogs.errorDialog(context: context, title: 'Failure', message: errorMessage);
     }
+    
   }
 
   /// Navigate to the register screen
@@ -406,12 +410,7 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
                               child: Column(
                                 //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                 children: [
-                                  MyButtons.cupertinoIconButton(
-                                    marginValue: 20,
-                                    onPressed: () => _onLogin(email: emailController.text, password: passwordController.text, rememberMe: rememberMeCheckBox),
-                                    icon: Icons.login,
-                                    text: 'Login',
-                                  ),
+                                 _loginButton(),
                                 ],
                               ),
                             ),
@@ -419,36 +418,8 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                TextButton(
-                                  onPressed: () => _onRegister(
-                                    context: context,
-                                    screenTitle: widget.screenTitle,
-                                    screenSubTitle: widget.screenSubTitle,
-                                    screenBackgroundImage: widget.screenBackgroundImage,
-                                    onRegister: widget.onRegister,
-                                  ),
-                                  style: const ButtonStyle(),
-                                  child: const Text(
-                                    'Register',
-                                    textAlign: TextAlign.left,
-                                    style: TextStyle(
-                                      decoration: TextDecoration.underline,
-                                      color: Color(0xff4c505b),
-                                      fontSize: 18,
-                                    ),
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: () => _onForgotPassword(email: emailController.text),
-                                  child: const Text(
-                                    'ForgotPassword',
-                                    style: TextStyle(
-                                      decoration: TextDecoration.underline,
-                                      color: Color(0xff4c505b),
-                                      fontSize: 18,
-                                    ),
-                                  ),
-                                ),
+                                _registerButton(),
+                                _forgotPasswordButton(),
                               ],
                             ),
                           ],
@@ -466,6 +437,54 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  ///
+  TextButton _registerButton() {
+    return TextButton(
+      onPressed: () => _onRegister(
+        context: context,
+        screenTitle: widget.screenTitle,
+        screenSubTitle: widget.screenSubTitle,
+        screenBackgroundImage: widget.screenBackgroundImage,
+        onRegister: widget.onRegister,
+      ),
+      style: const ButtonStyle(),
+      child: const Text(
+        'Register',
+        textAlign: TextAlign.left,
+        style: TextStyle(
+          decoration: TextDecoration.underline,
+          color: Color(0xff4c505b),
+          fontSize: 18,
+        ),
+      ),
+    );
+  }
+
+  ///
+  TextButton _forgotPasswordButton() {
+    return TextButton(
+      onPressed: () => _onForgotPassword(email: emailController.text),
+      child: const Text(
+        'ForgotPassword',
+        style: TextStyle(
+          decoration: TextDecoration.underline,
+          color: Color(0xff4c505b),
+          fontSize: 18,
+        ),
+      ),
+    );
+  }
+
+  ///
+  Widget _loginButton() {
+    return MyButtons.cupertinoIconButton(
+      marginValue: 20,
+      onPressed: () => _onLogin(email: emailController.text, password: passwordController.text, rememberMe: rememberMeCheckBox),
+      icon: Icons.login,
+      text: 'Login',
     );
   }
 }
