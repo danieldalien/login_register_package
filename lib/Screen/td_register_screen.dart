@@ -46,6 +46,7 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
   final TextEditingController _phoneNumberController = TextEditingController();
   final TextEditingController _companyController = TextEditingController();
   String countryValue = 'Germany';
+  bool _dataUsage = false;
 
   /// A map that stores error text for various fields in the registration form.
   /// The keys represent the field names, and the values represent the corresponding error text.
@@ -57,6 +58,7 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
     'passwordVerification': null,
     'phoneNumber': null,
     'company': null,
+    'dataUsage': null,
   };
 
   /// Pops back to login screen
@@ -116,6 +118,7 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
     required String phoneNumber,
     required String company,
     required String country,
+    required bool dataUsage,
   }) async {
     bool hasError = false;
     email = email.trim();
@@ -128,7 +131,10 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
       errorTextMap['email'] = MyValidators.isValidFirebaseKey(email);
     }
     errorTextMap['password'] = MyValidators.validatePassword(password, passwordVerification);
-    errorTextMap['company'] = MyValidators.validateFieldNotEmty(company, 'company');
+    errorTextMap['company']  = MyValidators.validateFieldNotEmty(company, 'company');
+    if(!_dataUsage){
+      errorTextMap['dataUsage'] = 'Please agree to the use of your data';
+    }
 
     // Check if there are any errors
     errorTextMap.forEach((key, value) {
@@ -208,16 +214,12 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
         ),
         child: Center(
           child: SingleChildScrollView(
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: Container(),
-                ),
-                Expanded(
-                  flex: 8,
-                  child: Container(
+            child: Expanded(
+              child: Column(
+                children: [
+                  Container(
                     padding: const EdgeInsets.all(35),
+                    margin: const EdgeInsets.all(40),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.8),
                       borderRadius: BorderRadius.circular(20),
@@ -291,6 +293,12 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
                             });
                           },
                         ),
+                        MyGeneralDesign.heightSpacer(multiplicator: 1),
+                        MyFormularInputWidgets.myCheckbox(label: ' I agree to the use \n of my data', value: _dataUsage, onChanged: (p0) {
+                          setState(() {
+                            _dataUsage = p0 ?? false;
+                          });
+                        }),
                         MyGeneralDesign.heightSpacer(multiplicator: 2),
                         Center(
                           child: Column(
@@ -307,6 +315,7 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
                                   phoneNumber: _phoneNumberController.text,
                                   company: _companyController.text,
                                   country: countryValue,
+                                  dataUsage: _dataUsage,
                                 ),
                                 icon: Icons.app_registration,
                                 text: 'Register',
@@ -325,12 +334,8 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
                       ],
                     ),
                   ),
-                ),
-                Expanded(
-                  flex: 1,
-                  child: Container(),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

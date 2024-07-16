@@ -124,7 +124,14 @@ class MyFormularInputWidgets {
                 countryDropdownLabel: countryValue,
                 defaultCountry: CscCountry.Germany,
                 onCountryChanged: (value) {
+                  
                   onCountryChanged(value);
+                },
+                onStateChanged: (value) {
+                  
+                },
+                onCityChanged: (value) {
+                  
                 },
               ),
             ),
@@ -195,5 +202,35 @@ class MyFormularInputWidgets {
       default:
         return TextInputType.text;
     }
+  }
+
+
+  static Widget myCheckbox ({
+
+    required bool value,
+    required Function(bool?) onChanged,
+    String? label,
+    Color borderColor = Colors.grey,
+    Color textColor = Colors.black, 
+  }) {
+    return Row(
+      children: [
+        Checkbox(
+          
+          value: value,
+          visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          side:  BorderSide(color: borderColor , width:0.68),
+          onChanged: onChanged,
+        ),
+        Expanded(
+          child: Container(
+            margin: const EdgeInsets.only(left:7),
+            child: Text(label ?? '' , style: TextStyle( color:textColor, fontSize: 12), overflow:TextOverflow.ellipsis, maxLines: 2, softWrap: true,)
+          ),
+        ),
+        
+      ],
+    );
   }
 }

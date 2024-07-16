@@ -159,7 +159,7 @@ class MyDialogs {
     );
   }
 
-  static Future<Dialog> loadingDialog(BuildContext context, String message) async {
+  static Future loadingDialog(BuildContext context, String message) async {
     return await showDialog(
         context: context,
         builder: (BuildContext context) {

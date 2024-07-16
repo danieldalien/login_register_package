@@ -65,13 +65,11 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   final MySecureStorage _mySecureStorage = MySecureStorage();
   final FocusNode _focusNode = FocusNode();
   bool rememberMeCheckBox = false;
-  final TextEditingController emailController = TextEditingController(text:'daniel.hoenen@trailerdynamics.de');
-  final TextEditingController passwordController = TextEditingController(text:'123456');
-  //final TextEditingController emailController = TextEditingController(text: '');
-  //final TextEditingController passwordController = TextEditingController(text: '');
-  late final bool _showRememberMe;
   //final TextEditingController emailController = TextEditingController(text:'daniel.hoenen@trailerdynamics.de');
-  //final TextEditingController passwordController = TextEditingController(text: '1234567');
+  //final TextEditingController passwordController = TextEditingController(text:'123456');
+  final TextEditingController emailController = TextEditingController(text: '');
+  final TextEditingController passwordController = TextEditingController(text: '');
+  late final bool _showRememberMe;
 
   Future<bool> _checkSecureStorageForUserData() async {
     // Check if the user has previously logged in and selected the "Remember Me" option
@@ -306,7 +304,7 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   }
 
   /// Handles key event, so usre can login by pressing enter
-  void _handleKeyEvent(RawKeyEvent event){
+  void _handleKeyEvent(KeyEvent event){
       if(event.logicalKey == LogicalKeyboardKey.enter){
         _onLogin(email: emailController.text, password: passwordController.text, rememberMe: rememberMeCheckBox);
       }
@@ -335,12 +333,12 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
           decoration: BoxDecoration(
             image: DecorationImage(
               image: AssetImage(widget.screenBackgroundImage),
-              fit: BoxFit.cover,
+              fit: BoxFit.fill,
             ),
           ),
-          child: RawKeyboardListener(
+          child: KeyboardListener(
             focusNode: _focusNode,
-            onKey: _handleKeyEvent,
+            onKeyEvent: _handleKeyEvent,
             child: Center(
               child: SingleChildScrollView(
                 child: Row(
