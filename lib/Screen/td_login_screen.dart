@@ -68,9 +68,11 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   //final TextEditingController emailController = TextEditingController(text:'daniel.hoenen@trailerdynamics.de');
   //final TextEditingController passwordController = TextEditingController(text:'123456');
   final TextEditingController emailController = TextEditingController(text: '');
-  final TextEditingController passwordController = TextEditingController(text: '');
+  final TextEditingController passwordController =
+      TextEditingController(text: '');
   late final bool _showRememberMe;
 
+  /// Checks if the user has previously logged in and selected the "Remember Me" option.
   Future<bool> _checkSecureStorageForUserData() async {
     // Check if the user has previously logged in and selected the "Remember Me" option
     // If so, retrieve the user's email and password from secure storage
@@ -107,7 +109,10 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   ///
   /// Returns: A Future that completes when the user data is stored successfully,
   /// or an error occurs while storing the data.
-  Future<void> _setUserDataToSecureStorage({required String email, required String password, required bool rememberMe}) async {
+  Future<void> _setUserDataToSecureStorage(
+      {required String email,
+      required String password,
+      required bool rememberMe}) async {
     String oldMail = await _mySecureStorage.getUserMail();
     String oldPassword = await _mySecureStorage.getPassword();
     bool oldRememberMe = await _mySecureStorage.getRememberMe();
@@ -118,7 +123,9 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
       return;
     }
 
-    if (oldMail == email && oldPassword == password && oldRememberMe == rememberMe) {
+    if (oldMail == email &&
+        oldPassword == password &&
+        oldRememberMe == rememberMe) {
       return;
     }
 
@@ -129,7 +136,8 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
     );
 
     if (!setUserData) {
-      MyDialogs.errorDialog(context: context, title: 'Failure', message: 'Failed to Store Data');
+      MyDialogs.errorDialog(
+          context: context, title: 'Failure', message: 'Failed to Store Data');
       _mySecureStorage.deleteAll();
     }
   }
@@ -202,25 +210,36 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
     required String password,
     required bool rememberMe,
   }) async {
-    MyDialogs.loadingDialog( context,  'Logging in...');
+    MyDialogs.loadingDialog(context, 'Logging in...');
     // Normalize the email address
     email = email.trim();
     email = email.toLowerCase();
 
     try {
-      UserCredential userCredential = await widget.firebaseAuth.signInWithEmailAndPassword(email: email, password: password);
+      UserCredential userCredential = await widget.firebaseAuth
+          .signInWithEmailAndPassword(email: email, password: password);
       User? user = userCredential.user;
       Navigator.of(context).pop(); // Close the loading dialog
       if (user != null) {
         // Check if the user's email is verified
         if (user.emailVerified == false) {
-          await user.sendEmailVerification();
-
-          MyDialogs.errorDialog(context: context, title: 'Failure', message: 'Email is not verified, we sent you again your verification link');
+          MyDialogs.errorDialogTwoButtons(
+            context: context,
+            title: 'Failure',
+            message:
+                'Email is not verified, sent verification link again? (Check your spam folder)',
+            buttonTextLeft: 'Send Again',
+            onPressedLeft: () async {
+              await user.sendEmailVerification();
+              Navigator.of(context).pop(); // Close the error dialog
+            },
+          );
         } else {
           // Login was Successful, we store data id needed and we call the callback function
-          _setUserDataToSecureStorage(email: email, password: password, rememberMe: rememberMe);
-          widget.onLogin(email: email, password: password, rememberMe: rememberMe);
+          _setUserDataToSecureStorage(
+              email: email, password: password, rememberMe: rememberMe);
+          widget.onLogin(
+              email: email, password: password, rememberMe: rememberMe);
         }
       }
     } on FirebaseAuthException catch (e) {
@@ -233,9 +252,9 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
       } else {
         errorMessage = e.message!;
       }
-      MyDialogs.errorDialog(context: context, title: 'Failure', message: errorMessage);
+      MyDialogs.errorDialog(
+          context: context, title: 'Failure', message: errorMessage);
     }
-    
   }
 
   /// Navigate to the register screen
@@ -244,7 +263,15 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
     required String screenTitle,
     required String screenSubTitle,
     required String screenBackgroundImage,
-    required Function({required String firstName, required String lastName, required String email, required String password, required String company, required String phoneNumber, required String country}) onRegister,
+    required Function(
+            {required String firstName,
+            required String lastName,
+            required String email,
+            required String password,
+            required String company,
+            required String phoneNumber,
+            required String country})
+        onRegister,
   }) {
     Navigator.of(context).push(
       MaterialPageRoute(
@@ -278,7 +305,8 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
       MyDialogs.infoDialog(
         context: context,
         title: 'Check your emails',
-        message: 'We sent you a link to reset your password, this can take a moment, please check also your spam folder.',
+        message:
+            'We sent you a link to reset your password, this can take a moment, please check also your spam folder.',
       );
     } on FirebaseAuthException catch (e) {
       // Handle errors accordingly
@@ -304,10 +332,13 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   }
 
   /// Handles key event, so usre can login by pressing enter
-  void _handleKeyEvent(KeyEvent event){
-      if(event.logicalKey == LogicalKeyboardKey.enter){
-        _onLogin(email: emailController.text, password: passwordController.text, rememberMe: rememberMeCheckBox);
-      }
+  void _handleKeyEvent(KeyEvent event) {
+    if (event.logicalKey == LogicalKeyboardKey.enter) {
+      _onLogin(
+          email: emailController.text,
+          password: passwordController.text,
+          rememberMe: rememberMeCheckBox);
+    }
   }
 
   /// Builds the login screen widget.
@@ -361,7 +392,8 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
                             Center(
                               child: Text(
                                 widget.screenTitle,
-                                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                    fontSize: 24, fontWeight: FontWeight.bold),
                               ),
                             ),
                             Center(
@@ -377,9 +409,12 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
                               autofocus: true,
                             ),
                             MyGeneralDesign.heightSpacer(multiplicator: 3),
-                            MyFormularInputWidgets.formTextField(hintText: 'Enter Password', obscureText: true, controller: passwordController),
+                            MyFormularInputWidgets.formTextField(
+                                hintText: 'Enter Password',
+                                obscureText: true,
+                                controller: passwordController),
                             MyGeneralDesign.heightSpacer(multiplicator: 4),
-            
+
                             // Remember Me
                             Visibility(
                               visible: _showRememberMe,
@@ -408,7 +443,7 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
                               child: Column(
                                 //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                 children: [
-                                 _loginButton(),
+                                  _loginButton(),
                                 ],
                               ),
                             ),
@@ -480,7 +515,10 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   Widget _loginButton() {
     return MyButtons.cupertinoIconButton(
       marginValue: 20,
-      onPressed: () => _onLogin(email: emailController.text, password: passwordController.text, rememberMe: rememberMeCheckBox),
+      onPressed: () => _onLogin(
+          email: emailController.text,
+          password: passwordController.text,
+          rememberMe: rememberMeCheckBox),
       icon: Icons.login,
       text: 'Login',
     );

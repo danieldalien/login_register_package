@@ -12,9 +12,9 @@ class MyRegisterScreen extends StatefulWidget {
   final String screenTitle;
   final String screenSubTitle;
   final String screenBackgroundImage;
-
   final FirebaseAuth firebaseAuth;
 
+  ///
   final Function({
     required String firstName,
     required String lastName,
@@ -24,6 +24,8 @@ class MyRegisterScreen extends StatefulWidget {
     required String phoneNumber,
     required String country,
   }) onRegister;
+
+  ///
   const MyRegisterScreen({
     required this.screenTitle,
     required this.screenSubTitle,
@@ -42,7 +44,8 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
   final TextEditingController _lastNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _passwordVerificationController = TextEditingController();
+  final TextEditingController _passwordVerificationController =
+      TextEditingController();
   final TextEditingController _phoneNumberController = TextEditingController();
   final TextEditingController _companyController = TextEditingController();
   String countryValue = 'Germany';
@@ -74,7 +77,8 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
     required String password,
   }) async {
     try {
-      UserCredential userCredential = await widget.firebaseAuth.createUserWithEmailAndPassword(
+      UserCredential userCredential =
+          await widget.firebaseAuth.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
@@ -124,15 +128,19 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
     email = email.trim();
     email = email.toLowerCase();
 
-    errorTextMap['firstName'] = MyValidators.validateFieldNotEmty(firstName, 'first name');
-    errorTextMap['lastName'] = MyValidators.validateFieldNotEmty(lastName, 'last name');
+    errorTextMap['firstName'] =
+        MyValidators.validateFieldNotEmty(firstName, 'first name');
+    errorTextMap['lastName'] =
+        MyValidators.validateFieldNotEmty(lastName, 'last name');
     errorTextMap['email'] = MyValidators.validateEmail(email);
     if (errorTextMap['email'] == null) {
       errorTextMap['email'] = MyValidators.isValidFirebaseKey(email);
     }
-    errorTextMap['password'] = MyValidators.validatePassword(password, passwordVerification);
-    errorTextMap['company']  = MyValidators.validateFieldNotEmty(company, 'company');
-    if(!_dataUsage){
+    errorTextMap['password'] =
+        MyValidators.validatePassword(password, passwordVerification);
+    errorTextMap['company'] =
+        MyValidators.validateFieldNotEmty(company, 'company');
+    if (!_dataUsage) {
       errorTextMap['dataUsage'] = 'Please agree to the use of your data';
     }
 
@@ -153,10 +161,15 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
 
     if (res != null) {
       // There was an error, we display it to user
-      await MyDialogs.errorDialog(context: context, title: 'Failure', message: res);
+      await MyDialogs.errorDialog(
+          context: context, title: 'Failure', message: res);
       return;
     } else {
-      await MyDialogs.infoDialog(context: context, title: 'Success', message: 'Please check your email for verification');
+      await MyDialogs.infoDialog(
+          context: context,
+          title: 'Success',
+          message:
+              'Please check your email and junk for verification, this can tae a minute ');
     }
 
     // Now call the onRegister function from the parent widget
@@ -230,7 +243,8 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
                         Center(
                           child: Text(
                             widget.screenTitle,
-                            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                                fontSize: 24, fontWeight: FontWeight.bold),
                           ),
                         ),
                         Center(
@@ -294,11 +308,14 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
                           },
                         ),
                         MyGeneralDesign.heightSpacer(multiplicator: 1),
-                        MyFormularInputWidgets.myCheckbox(label: ' I agree to the use \n of my data', value: _dataUsage, onChanged: (p0) {
-                          setState(() {
-                            _dataUsage = p0 ?? false;
-                          });
-                        }),
+                        MyFormularInputWidgets.myCheckbox(
+                            label: ' I agree to the use \n of my data',
+                            value: _dataUsage,
+                            onChanged: (p0) {
+                              setState(() {
+                                _dataUsage = p0 ?? false;
+                              });
+                            }),
                         MyGeneralDesign.heightSpacer(multiplicator: 2),
                         Center(
                           child: Column(
@@ -311,7 +328,8 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
                                   lastName: _lastNameController.text,
                                   email: _emailController.text,
                                   password: _passwordController.text,
-                                  passwordVerification: _passwordVerificationController.text,
+                                  passwordVerification:
+                                      _passwordVerificationController.text,
                                   phoneNumber: _phoneNumberController.text,
                                   company: _companyController.text,
                                   country: countryValue,
