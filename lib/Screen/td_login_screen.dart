@@ -65,8 +65,8 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   final MySecureStorage _mySecureStorage = MySecureStorage();
   final FocusNode _focusNode = FocusNode();
   bool rememberMeCheckBox = false;
-  //final TextEditingController emailController = TextEditingController(text:'daniel.hoenen@trailerdynamics.de');
-  //final TextEditingController passwordController = TextEditingController(text:'123456');
+  //final TextEditingController emailController =  TextEditingController(text: 'daniel.hoenen@trailerdynamics.de');
+  //final TextEditingController passwordController =  TextEditingController(text: '123456');
   final TextEditingController emailController = TextEditingController(text: '');
   final TextEditingController passwordController =
       TextEditingController(text: '');
