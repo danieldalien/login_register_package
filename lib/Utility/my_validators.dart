@@ -1,21 +1,22 @@
-/// This class is used to validate the input fields in the application.
-/// It contains static methods that can be used to validate the input fields.
-/// the return type of the methods is a [String] that contains the error message if the input is not valid.
-/// If the input is valid, the method returns null.
+import 'package:td_login_register/Model/error_model.dart';
 
 class MyValidators {
-
   /// Validates the password by checking its length and matching it with the password verification.
   ///
   /// Returns an error message if the password is empty, less than 6 characters long, or does not match the verification password.
   /// Returns null if the password is valid.
-  static String? validatePassword(String password, String passwordVerification) {
+  static ErrorMessageModel? validatePassword(
+      String password, String passwordVerification) {
+    String? errorMessage;
     if (password.isEmpty) {
-      return 'Please enter your password';
+      errorMessage = 'Please enter your password';
     } else if (password.length < 6) {
-      return 'Password must be at least 6 characters long';
+      errorMessage = 'Password must be at least 6 characters long';
     } else if (password != passwordVerification) {
-      return 'Passwords do not match';
+      errorMessage = 'Passwords do not match';
+    }
+    if (errorMessage != null) {
+      return ErrorMessageModel.uniqueError('Invalid Password', errorMessage);
     }
     return null;
   }
@@ -24,9 +25,12 @@ class MyValidators {
   ///
   /// Returns an error message if the [value] is empty, otherwise returns null.
   /// The [fieldName] parameter is used in the error message to indicate which field is empty.
-  static String? validateFieldNotEmty(String value, String fieldName) {
-    if (value.isEmpty) return 'Please enter your $fieldName';
-    // Add more specific validations here if needed
+  static ErrorMessageModel? validateFieldNotEmty(
+      String value, String fieldName) {
+    if (value.isEmpty) {
+      return ErrorMessageModel.uniqueError(
+          'Invalid $fieldName', 'Please enter your $fieldName');
+    }
     return null; // Indicates no error
   }
 
@@ -34,12 +38,18 @@ class MyValidators {
   ///
   /// Returns an error message if the email is empty or not in a valid format.
   /// Otherwise, returns null.
-  static String? validateEmail(String email) {
+  static ErrorMessageModel? validateEmail(String email) {
+    String? errorMessage;
+
     if (email.isEmpty) {
-      return 'Please enter your email';
+      errorMessage = 'Please enter your email';
     } else if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email)) {
-      return 'Please enter a valid email';
+      errorMessage = 'Please enter a valid email';
     }
+    if (errorMessage != null) {
+      return ErrorMessageModel.uniqueError('Invalid Email', errorMessage);
+    }
+
     return null;
   }
 
@@ -53,20 +63,24 @@ class MyValidators {
   /// only read one entry of the realtime database AppUser instead of reading all and then filter for a field.
   /// Returns a [String] error message if the key contains any invalid characters,
   /// otherwise returns null.
-  static String? isValidFirebaseKey(String key) {
+  static ErrorMessageModel? isValidFirebaseKey(String key) {
     // Regular expression to match any of the invalid characters
     // or ASCII control characters (0-31 and 127).
     RegExp invalidCharsRegex = RegExp(r'[\$\#\[\]\/\x00-\x1F\x7F]');
-    
+    String? errorMessage;
+
     // Returns true if the key does NOT contain any of the invalid characters
     // (i.e., if the regex does not find a match).
     // Returns false otherwise (i.e., if any invalid character is found).
-    if(invalidCharsRegex.hasMatch(key)) {
-      return 'Contains invalid characters like \$, #, [, ], /, or control characters';
+    if (invalidCharsRegex.hasMatch(key)) {
+      errorMessage =
+          'Your Email contains invalid characters like \$, #, [, ], /, or control characters';
     }
+
+    if (errorMessage != null) {
+      return ErrorMessageModel.uniqueError('Invalid Email', errorMessage);
+    }
+
     return null;
   }
-  
-
-
 }
