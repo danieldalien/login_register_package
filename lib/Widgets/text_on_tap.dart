@@ -21,7 +21,7 @@ class TextOnTap extends StatelessWidget {
         child: Row(
           children: [
             // Icon(Icons.help_outline, color: Colors.black), // Help icon
-            SizedBox(width: 8.0),
+            const SizedBox(width: 8.0),
             Text(
               text,
               style: textStyle,

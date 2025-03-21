@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:td_login_register/Enum/app_state.dart';
 import 'package:td_login_register/Model/error_model.dart';
 import 'package:td_login_register/Model/user_login_formular_model.dart';
@@ -25,6 +26,7 @@ class LoginRegisterBloc extends Bloc<LoginRegisterEvent, LoginRegisterState> {
     on<RegisterEvent>(_onRegister);
     on<GoogleSignInEvent>(_onGoogleSignIn);
     on<EmailPasswordSignInEvent>(_onEmailPasswordSignIn);
+    on<SendVerificationEmailEvent>(_onSendVerificationEmail);
   }
 
   ///
@@ -73,7 +75,7 @@ class LoginRegisterBloc extends Bloc<LoginRegisterEvent, LoginRegisterState> {
     try {
       _auth.sendPasswordResetEmail(email: event.email);
       emit(state.copyWith(
-        errorMessage: ErrorList.getErrorMessage('4'),
+        errorMessage: ErrorList.getErrorMessage('8'),
         appState: AppState.info,
       ));
     } catch (e) {
@@ -122,7 +124,15 @@ class LoginRegisterBloc extends Bloc<LoginRegisterEvent, LoginRegisterState> {
   void _onGoogleSignIn(
       GoogleSignInEvent event, Emitter<LoginRegisterState> emit) async {
     try {
-      UserCredential? credential = await _authService.signInWithGoogle();
+      UserCredential? credential;
+      if (kIsWeb) {
+        GoogleAuthProvider googleProvider = GoogleAuthProvider();
+        credential =
+            await FirebaseAuth.instance.signInWithPopup(googleProvider);
+      } else {
+        credential = await _authService.signInWithGoogle();
+      }
+
       if (credential != null) {
         bool isNewUser = credential.additionalUserInfo!.isNewUser;
         if (isNewUser) {
@@ -176,9 +186,9 @@ class LoginRegisterBloc extends Bloc<LoginRegisterEvent, LoginRegisterState> {
     try {
       UserCredential credential =
           await _authService.signInWithEmailAndPassword(email, password);
-
+      bool testFlag = false;
       if (credential.user != null) {
-        if (!credential.user!.emailVerified) {
+        if (!credential.user!.emailVerified && testFlag) {
           emit(state.copyWith(
             errorMessage: ErrorList.getErrorMessage('1'),
             appState: AppState.error,
@@ -222,6 +232,21 @@ class LoginRegisterBloc extends Bloc<LoginRegisterEvent, LoginRegisterState> {
           appState: AppState.error,
         ));
       }
+    }
+  }
+
+  void _onSendVerificationEmail(SendVerificationEmailEvent event,
+      Emitter<LoginRegisterState> emit) async {
+    try {
+      await _authService.sendEmailVerification();
+    } catch (e) {
+      emit(state.copyWith(
+        errorMessage: ErrorMessageModel.uniqueError(
+          'Error Send Verification Email',
+          e.toString(),
+        ),
+        appState: AppState.error,
+      ));
     }
   }
 

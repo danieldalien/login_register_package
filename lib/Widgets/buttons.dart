@@ -2,8 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:td_login_register/Design/my_colors.dart';
 
-class MyButtons{
-
+class MyButtons {
   /// This function returns a CupertinoButton with border and Icon.
   static Widget cupertinoIconButton({
     required VoidCallback onPressed,
@@ -24,6 +23,7 @@ class MyButtons{
         ),
       ),
       margin: EdgeInsets.symmetric(horizontal: marginValue),
+      //padding: EdgeInsets.only(left: 10, right: 10),
       child: CupertinoButton(
         color: buttonColor,
         //padding: const EdgeInsets.all(20),
@@ -49,13 +49,13 @@ class MyButtons{
     );
   }
 
-   ///
+  ///
   static Widget dialogElevatedButton({
     required VoidCallback? onPressed,
     required String text,
     required BuildContext context,
     Color backgroundColor = MyColors.buttonBackgroundColor,
-    Color borderColor =MyColors.buttonBorderColor,
+    Color borderColor = MyColors.buttonBorderColor,
     Color textColor = MyColors.buttonTextColor,
     double fontSize = 14,
   }) {

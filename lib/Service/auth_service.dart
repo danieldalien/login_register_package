@@ -68,4 +68,19 @@ class AuthService {
       rethrow;
     }
   }
+
+  Future<void> signOut() async {
+    await _auth.signOut();
+  }
+
+  Future<User?> getCurrentUser() async {
+    return _auth.currentUser;
+  }
+
+  Future<void> sendEmailVerification() async {
+    User? user = _auth.currentUser;
+    if (user != null && !user.emailVerified) {
+      await user.sendEmailVerification();
+    }
+  }
 }

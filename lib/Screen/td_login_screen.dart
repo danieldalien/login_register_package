@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:td_login_register/Core/error_list.dart';
 import 'package:td_login_register/Design/my_general_design.dart';
 import 'package:td_login_register/Design/my_text_style.dart';
 import 'package:td_login_register/Enum/app_state.dart';
@@ -12,7 +13,7 @@ import 'package:td_login_register/Screen/td_register_screen.dart';
 import 'package:td_login_register/State/bloc/login_register_bloc.dart';
 import 'package:td_login_register/Widgets/buttons.dart';
 import 'package:td_login_register/Widgets/dialogs.dart';
-import 'package:td_login_register/Widgets/formular_input_widgets.dart';
+import 'package:td_login_register/Widgets/form_text_field.dart';
 import 'package:td_login_register/Widgets/google_sign_in_button.dart';
 import 'package:td_login_register/Widgets/remember_me_checkbox.dart';
 import 'package:td_login_register/Widgets/text_on_tap.dart';
@@ -143,7 +144,7 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
 
   ///
   void _onRememberMe({required bool? rememberMe}) {
-    context.read<LoginRegisterBloc>().add(RememberEvent());
+    context.read<LoginRegisterBloc>().add(const RememberEvent());
   }
 
   /// Handles key event, so usre can login by pressing enter
@@ -175,11 +176,24 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   ///
   void _listener(BuildContext context, LoginRegisterState state) async {
     if (state.appState == AppState.error) {
-      MyDialogs.errorDialog(
-        context: context,
-        title: state.errorMessage.title,
-        message: state.errorMessage.message,
-      );
+      if (state.errorMessage == ErrorList.getErrorMessage('1')) {
+        MyDialogs.errorDialogTwoButtons(
+          context: context,
+          title: state.errorMessage.title,
+          message: state.errorMessage.message,
+          onPressedLeft: () {
+            context
+                .read<LoginRegisterBloc>()
+                .add(const SendVerificationEmailEvent());
+          },
+        );
+      } else {
+        MyDialogs.errorDialog(
+          context: context,
+          title: state.errorMessage.title,
+          message: state.errorMessage.message,
+        );
+      }
     } else if (state.appState == AppState.info) {
       MyDialogs.infoDialog(
         context: context,
@@ -234,11 +248,11 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
                         child: Container(),
                       ),
                       Expanded(
-                        flex: 14,
+                        flex: MediaQuery.of(context).size.width > 1000 ? 1 : 14,
                         child: Container(
                           padding: const EdgeInsets.all(30),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.8),
+                            color: Colors.white.withValues(alpha: 0.8),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: BlocBuilder<LoginRegisterBloc,
@@ -306,9 +320,13 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   Widget _login() {
     return Column(
       children: [
-        _loginButton(),
-        MyGeneralDesign.heightSpacer(multiplicator: 4),
-        GoogleSignInButton(onPressed: _onGoogleSignIn),
+        ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: double.infinity),
+            child: _loginButton()),
+        MyGeneralDesign.heightSpacer(multiplicator: 2),
+        ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: double.infinity),
+            child: GoogleSignInButton(onPressed: _onGoogleSignIn)),
       ],
     );
   }
@@ -334,16 +352,17 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   ///
   List<Widget> _userInput() {
     return [
-      MyFormularInputWidgets.formTextField(
+      FormTextField(
         hintText: 'Enter Email',
         controller: emailController,
         autofocus: true,
       ),
       MyGeneralDesign.heightSpacer(multiplicator: 3),
-      MyFormularInputWidgets.formTextField(
-          hintText: 'Enter Password',
-          obscureText: true,
-          controller: passwordController),
+      FormTextField(
+        hintText: 'Enter Password',
+        obscureText: true,
+        controller: passwordController,
+      ),
     ];
   }
 

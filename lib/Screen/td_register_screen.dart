@@ -9,6 +9,7 @@ import 'package:td_login_register/State/bloc/login_register_bloc.dart';
 import 'package:td_login_register/Utility/my_validators.dart';
 import 'package:td_login_register/Widgets/buttons.dart';
 import 'package:td_login_register/Widgets/dialogs.dart';
+import 'package:td_login_register/Widgets/form_text_field.dart';
 import 'package:td_login_register/Widgets/formular_input_widgets.dart';
 
 class MyRegisterScreen extends StatefulWidget {
@@ -173,7 +174,7 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
   }
 
   ///
-  void _listener(BuildContext context, LoginRegisterState state) {
+  void _listener(BuildContext context, LoginRegisterState state) async {
     if (state.appState == AppState.error) {
       MyDialogs.errorDialog(
         context: context,
@@ -181,19 +182,20 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
         message: state.errorMessage.message,
       );
     } else if (state.appState == AppState.registerSuccess) {
-      MyDialogs.infoDialog(
+      await MyDialogs.infoDialog(
         context: context,
         title: 'Info',
         message: state.errorMessage.message,
         onPressed: _confirmRegistration,
       );
-    } else if (state.appState == AppState.registerSuccess) {
+      print('User registered');
       widget.onRegister(
         userRegisterFormularModel: state.userRegisterFormularModel,
       );
     }
   }
 
+  ///
   String _capitalizeFirstLetter(String text) {
     if (text.isEmpty) {
       return text;
@@ -225,129 +227,139 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
           listener: _listener,
           child: Center(
             child: SingleChildScrollView(
-              child: Column(
+              child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(35),
-                    margin: const EdgeInsets.all(40),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.8),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
+                  Expanded(
+                    flex: 1,
+                    child: Container(),
+                  ),
+                  Expanded(
+                    flex: MediaQuery.of(context).size.width > 1000 ? 1 : 14,
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Center(
-                          child: Text(
-                            widget.screenTitle,
-                            style: const TextStyle(
-                                fontSize: 24, fontWeight: FontWeight.bold),
+                        Container(
+                          padding: const EdgeInsets.all(35),
+                          margin: const EdgeInsets.all(40),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.8),
+                            borderRadius: BorderRadius.circular(20),
                           ),
-                        ),
-                        Center(
-                          child: Text(
-                            widget.screenSubTitle,
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                        ),
-                        MyGeneralDesign.heightSpacer(),
-                        MyFormularInputWidgets.formTextField(
-                          hintText: 'Enter First Name',
-                          controller: _firstNameController,
-                          errorText: errorTextMap['firstName']?.message,
-                          autofocus: true,
-                        ),
-                        MyGeneralDesign.heightSpacer(),
-                        // Enter Last Name
-                        MyFormularInputWidgets.formTextField(
-                          hintText: 'Enter Last Name',
-                          controller: _lastNameController,
-                          errorText: errorTextMap['lastName']?.message,
-                        ),
-                        MyGeneralDesign.heightSpacer(),
-                        // Enter Email
-                        MyFormularInputWidgets.formTextField(
-                          hintText: 'Enter Email',
-                          controller: _emailController,
-                          errorText: errorTextMap['email']?.message,
-                        ),
-                        MyGeneralDesign.heightSpacer(),
-                        MyFormularInputWidgets.formTextField(
-                          hintText: 'Enter Company Name',
-                          controller: _companyController,
-                          errorText: errorTextMap['company']?.message,
-                        ),
-                        MyGeneralDesign.heightSpacer(),
-                        MyFormularInputWidgets.formTextField(
-                          hintText: 'Phone Number (optional)',
-                          controller: _phoneNumberController,
-                        ),
-                        MyGeneralDesign.heightSpacer(),
-                        MyFormularInputWidgets.formTextField(
-                          hintText: 'Enter Password',
-                          controller: _passwordController,
-                          obscureText: true,
-                          errorText: errorTextMap['password']?.message,
-                        ),
-                        MyGeneralDesign.heightSpacer(),
-                        MyFormularInputWidgets.formTextField(
-                          hintText: 'Enter Password Again',
-                          controller: _passwordVerificationController,
-                          obscureText: true,
-                        ),
-                        MyGeneralDesign.heightSpacer(),
-                        MyFormularInputWidgets.myCountrySelector(
-                          countryValue: countryValue,
-                          onCountryChanged: (p0) {
-                            setState(() {
-                              countryValue = p0;
-                            });
-                          },
-                        ),
-                        MyGeneralDesign.heightSpacer(multiplicator: 1),
-                        MyFormularInputWidgets.myCheckbox(
-                            label: ' I agree to the use \n of my data',
-                            value: _dataUsage,
-                            onChanged: (p0) {
-                              setState(() {
-                                _dataUsage = p0 ?? false;
-                              });
-                            }),
-                        MyGeneralDesign.heightSpacer(multiplicator: 2),
-                        Center(
                           child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              MyButtons.cupertinoIconButton(
-                                marginValue: 0,
-                                onPressed: () => _onRegister(
-                                  context: context,
-                                  firstName: _firstNameController.text,
-                                  lastName: _lastNameController.text,
-                                  email: _emailController.text,
-                                  password: _passwordController.text,
-                                  passwordVerification:
-                                      _passwordVerificationController.text,
-                                  phoneNumber: _phoneNumberController.text,
-                                  company: _companyController.text,
-                                  country: countryValue,
-                                  dataUsage: _dataUsage,
+                              Center(
+                                child: Text(
+                                  widget.screenTitle,
+                                  style: const TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold),
                                 ),
-                                icon: Icons.app_registration,
-                                text: 'Register',
+                              ),
+                              Center(
+                                child: Text(
+                                  widget.screenSubTitle,
+                                  style: const TextStyle(fontSize: 16),
+                                ),
                               ),
                               MyGeneralDesign.heightSpacer(),
-                              MyButtons.cupertinoIconButton(
-                                marginValue: 0,
-                                onPressed: _onCancel,
-                                icon: Icons.cancel,
-                                text: 'Cancel',
+                              FormTextField(
+                                hintText: 'Enter First Name',
+                                controller: _firstNameController,
+                                errorText: errorTextMap['firstName']?.message,
+                                autofocus: true,
                               ),
+                              MyGeneralDesign.heightSpacer(),
+                              // Enter Last Name
+                              FormTextField(
+                                hintText: 'Enter Last Name',
+                                controller: _lastNameController,
+                                errorText: errorTextMap['lastName']?.message,
+                              ),
+                              MyGeneralDesign.heightSpacer(),
+                              // Enter Email
+                              FormTextField(
+                                hintText: 'Enter Email',
+                                controller: _emailController,
+                                errorText: errorTextMap['email']?.message,
+                              ),
+                              MyGeneralDesign.heightSpacer(),
+                              FormTextField(
+                                hintText: 'Enter Company Name',
+                                controller: _companyController,
+                                errorText: errorTextMap['company']?.message,
+                              ),
+                              MyGeneralDesign.heightSpacer(),
+                              FormTextField(
+                                hintText: 'Phone Number (optional)',
+                                controller: _phoneNumberController,
+                              ),
+                              MyGeneralDesign.heightSpacer(),
+                              FormTextField(
+                                hintText: 'Enter Password',
+                                controller: _passwordController,
+                                obscureText: true,
+                                errorText: errorTextMap['password']?.message,
+                              ),
+                              MyGeneralDesign.heightSpacer(),
+                              FormTextField(
+                                hintText: 'Enter Password Again',
+                                controller: _passwordVerificationController,
+                                obscureText: true,
+                              ),
+
+                              MyGeneralDesign.heightSpacer(multiplicator: 1),
+                              MyFormularInputWidgets.myCheckbox(
+                                  label: ' I agree to the use \n of my data',
+                                  value: _dataUsage,
+                                  onChanged: (p0) {
+                                    setState(() {
+                                      _dataUsage = p0 ?? false;
+                                    });
+                                  }),
+                              MyGeneralDesign.heightSpacer(multiplicator: 2),
+                              Center(
+                                child: Column(
+                                  children: [
+                                    MyButtons.cupertinoIconButton(
+                                      marginValue: 0,
+                                      onPressed: () => _onRegister(
+                                        context: context,
+                                        firstName: _firstNameController.text,
+                                        lastName: _lastNameController.text,
+                                        email: _emailController.text,
+                                        password: _passwordController.text,
+                                        passwordVerification:
+                                            _passwordVerificationController
+                                                .text,
+                                        phoneNumber:
+                                            _phoneNumberController.text,
+                                        company: _companyController.text,
+                                        country: countryValue,
+                                        dataUsage: _dataUsage,
+                                      ),
+                                      icon: Icons.app_registration,
+                                      text: 'Register',
+                                    ),
+                                    MyGeneralDesign.heightSpacer(),
+                                    MyButtons.cupertinoIconButton(
+                                      marginValue: 0,
+                                      onPressed: _onCancel,
+                                      icon: Icons.cancel,
+                                      text: 'Cancel',
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              MyGeneralDesign.heightSpacer(multiplicator: 2),
                             ],
                           ),
                         ),
-                        MyGeneralDesign.heightSpacer(multiplicator: 2),
                       ],
                     ),
+                  ),
+                  Expanded(
+                    flex: 1,
+                    child: Container(),
                   ),
                 ],
               ),

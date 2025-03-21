@@ -8,13 +8,12 @@ environment:
   flutter: ">=1.17.0"
 
 dependencies:
-  bloc: ^8.1.2
-  csc_picker: ^0.2.7
+  bloc: ^9.0.0
   equatable: ^2.0.5
   firebase_auth: ^5.5.1
   flutter:
     sdk: flutter
-  flutter_bloc: ^8.1.6
+  flutter_bloc: ^9.0.0
   flutter_secure_storage: ^9.0.0
   google_sign_in: ^6.2.2
 

@@ -52,3 +52,10 @@ class EmailPasswordSignInEvent extends LoginRegisterEvent {
   @override
   List<Object> get props => [email, password];
 }
+
+class SendVerificationEmailEvent extends LoginRegisterEvent {
+  const SendVerificationEmailEvent();
+
+  @override
+  List<Object> get props => [];
+}

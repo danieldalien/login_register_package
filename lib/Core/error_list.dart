@@ -26,7 +26,7 @@ class ErrorList {
       code: '4',
       title: 'Check your emails',
       message:
-          'We sent you a link to reset your password, this can take a moment, please check also your spam folder.',
+          'We sent you a link to verify your Email, this can take a moment, please check also your spam folder.',
       messageType: MessageType.info,
     ),
     ErrorMessageModel(
@@ -45,6 +45,12 @@ class ErrorList {
       code: '7',
       title: 'User not found',
       message: 'No user found for that email.',
+      messageType: MessageType.error,
+    ),
+    ErrorMessageModel(
+      code: '8',
+      title: 'Check your emails',
+      message: 'We sent you a link to reset your password.',
       messageType: MessageType.error,
     ),
   ];

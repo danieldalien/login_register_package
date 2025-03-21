@@ -11,6 +11,24 @@ dependencies:<br>
 
 # MyLoginScreen Class Documentation
 
+## Setup
+Add in your app in info.plist :
+<key>CFBundleURLTypes</key>
+	<array>
+	<dict>
+		<key>CFBundleTypeRole</key>
+		<string>Editor</string>
+		<key>CFBundleURLSchemes</key>
+		<array>
+		<string>You Key from 2AuthO Google cloud</string>
+		</array>
+	</dict>
+	</array>
+
+Add to index.html in the web folrder:
+  <meta name="google-signin-client_id" content="You Key from 2AuthO Google cloud">
+
+
 ## Overview
 MyLoginScreen is a StatefulWidget in a Flutter application designed for user authentication. It serves as the initial screen where users can log in using their credentials, register for a new account, or reset their password. The class encapsulates the UI elements and logic necessary for these functionalities, integrating closely with Firebase Authentication for secure user management.
 
