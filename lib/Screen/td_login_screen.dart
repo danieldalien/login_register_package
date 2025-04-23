@@ -69,7 +69,7 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   final TextEditingController emailController = TextEditingController(text: '');
   final TextEditingController passwordController =
       TextEditingController(text: '');
-  late final bool _showRememberMe;
+  late bool _showRememberMe;
   bool _init = false;
 
   /// Sets the values of the email and password text fields.
@@ -97,6 +97,7 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
     } else {
       _showRememberMe = true;
     }
+    _showRememberMe = widget.showRememberMe;
     context.read<LoginRegisterBloc>().add(InitializeEvent(widget.firebaseAuth));
     super.initState();
   }
