@@ -1,4 +1,5 @@
-include: package:flutter_lints/flutter.yaml
+#include: package:flutter_lints/flutter.yaml
+include: package:bloc_lint/recommended.yaml
 linter:
   rules:
     # Enforce usage of const constructors when possible.
@@ -6,3 +7,4 @@ linter:
     # Enforce usage of const for immutable literal values.
     prefer_const_literals_to_create_immutables: true
     # Optionally, always require const when possible.
+    

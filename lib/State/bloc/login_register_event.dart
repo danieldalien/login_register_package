@@ -41,20 +41,43 @@ class RegisterEvent extends LoginRegisterEvent {
   List<Object> get props => [userRegisterFormularModel];
 }
 
-class GoogleSignInEvent extends LoginRegisterEvent {}
+class GoogleSignInEvent extends LoginRegisterEvent {
+  final bool isWeb;
+  const GoogleSignInEvent(
+    this.isWeb,
+  );
+
+  @override
+  List<Object> get props => [
+        isWeb,
+      ];
+}
 
 class EmailPasswordSignInEvent extends LoginRegisterEvent {
   final String email;
   final String password;
 
-  const EmailPasswordSignInEvent(this.email, this.password);
+  const EmailPasswordSignInEvent(
+    this.email,
+    this.password,
+  );
 
   @override
-  List<Object> get props => [email, password];
+  List<Object> get props => [
+        email,
+        password,
+      ];
 }
 
 class SendVerificationEmailEvent extends LoginRegisterEvent {
   const SendVerificationEmailEvent();
+
+  @override
+  List<Object> get props => [];
+}
+
+class OnResetStateEvent extends LoginRegisterEvent {
+  const OnResetStateEvent();
 
   @override
   List<Object> get props => [];

@@ -1,7 +1,225 @@
 import 'package:flutter/material.dart';
 import 'package:td_login_register/Widgets/buttons.dart';
+import 'package:td_login_register/Widgets/m3_icon_button.dart';
 
 class MyDialogs {
+  static Future<void> showErrorDialog({
+    required BuildContext context,
+    required String title,
+    required String message,
+    IconData icon = Icons.error_outline,
+    Color? iconColor,
+    VoidCallback? onPressed,
+    String okButtonText = 'OK',
+    bool barrierDismissible = false,
+  }) {
+    onPressed ??= () => Navigator.of(context).pop();
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: barrierDismissible,
+      builder: (_) => AlertDialog(
+        // M3 dialog shape & background
+        backgroundColor: cs.surface,
+        surfaceTintColor: cs.surfaceTint,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        // Optional icon slot in M3 AlertDialog
+        icon: Icon(
+          icon,
+          size: 48,
+          color: iconColor ?? cs.error,
+        ),
+        iconPadding: const EdgeInsets.only(top: 16),
+        titlePadding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
+        contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+        actionsPadding:
+            const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        title: Text(
+          title,
+          style:
+              theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+          textAlign: TextAlign.center,
+        ),
+        content: Text(
+          message,
+          style: theme.textTheme.bodyMedium,
+          textAlign: TextAlign.center,
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          FilledButton(
+            onPressed: onPressed,
+            style: FilledButton.styleFrom(
+              // Use the error container to signal “this is an error”
+              backgroundColor: cs.errorContainer,
+              foregroundColor: cs.onErrorContainer,
+              minimumSize: const Size(96, 40),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(okButtonText),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Future<void> showInfoDialog({
+    required BuildContext context,
+    required String title,
+    required String message,
+    IconData icon = Icons.info_outline,
+    Color? iconColor,
+    VoidCallback? onPressed,
+    String okButtonText = 'OK',
+    bool barrierDismissible = true,
+  }) {
+    onPressed ??= () => Navigator.of(context).pop();
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: barrierDismissible,
+      builder: (_) => AlertDialog(
+        backgroundColor: cs.surface,
+        surfaceTintColor: cs.surfaceTint,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        icon: Icon(
+          icon,
+          size: 48,
+          color: iconColor ?? cs.primary,
+        ),
+        iconPadding: const EdgeInsets.only(top: 16),
+        titlePadding: const EdgeInsets.fromLTRB(24, 0, 24, 0),
+        contentPadding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+        actionsPadding:
+            const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        title: Text(
+          title,
+          style:
+              theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+          textAlign: TextAlign.center,
+        ),
+        content: Text(
+          message,
+          style: theme.textTheme.bodyMedium,
+          textAlign: TextAlign.center,
+        ),
+        actionsAlignment: MainAxisAlignment.center,
+        actions: [
+          FilledButton(
+            onPressed: onPressed,
+            style: FilledButton.styleFrom(
+              backgroundColor: cs.primaryContainer,
+              foregroundColor: cs.onPrimaryContainer,
+              minimumSize: const Size(96, 40),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(okButtonText),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static Future<void> showErrorDialogTwoButtons({
+    required BuildContext context,
+    required String title,
+    required String message,
+    IconData icon = Icons.error_outline,
+    Color? iconColor,
+    VoidCallback? onConfirm,
+    VoidCallback? onCancel,
+    String confirmText = 'OK',
+    String cancelText = 'Cancel',
+    bool barrierDismissible = false,
+  }) {
+    onCancel ??= () => Navigator.of(context).pop();
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: barrierDismissible,
+      builder: (_) => AlertDialog(
+        backgroundColor: cs.surface,
+        surfaceTintColor: cs.surfaceTint,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+
+        // Top icon
+        icon: Icon(
+          icon,
+          size: 48,
+          color: iconColor ?? cs.error,
+        ),
+        iconPadding: const EdgeInsets.only(top: 16),
+
+        // Title
+        title: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+        ),
+
+        // Message
+        content: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium,
+          ),
+        ),
+
+        // Buttons
+        actionsAlignment: MainAxisAlignment.center,
+        actionsPadding:
+            const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        actions: [
+          // Cancel = secondary
+          TextButton(
+            onPressed: onCancel,
+            child: Text(cancelText),
+            style: TextButton.styleFrom(
+              foregroundColor: cs.onSurfaceVariant,
+              minimumSize: const Size(80, 40),
+            ),
+          ),
+
+          // Confirm = destructive primary
+          FilledButton(
+            onPressed: onConfirm,
+            style: FilledButton.styleFrom(
+              backgroundColor: cs.errorContainer,
+              foregroundColor: cs.onErrorContainer,
+              minimumSize: const Size(80, 40),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(confirmText),
+          ),
+        ],
+      ),
+    );
+  }
+
   ///
   /// Displays an error dialog with the specified [title] and [message].
   ///
@@ -70,8 +288,11 @@ class MyDialogs {
                     children: [
                       Container(),
                       Expanded(
-                        child: MyButtons.dialogElevatedButton(
-                            text: 'Ok', context: context, onPressed: onPressed),
+                        child: M3IconButton(
+                          label: 'Ok',
+                          icon: Icons.check,
+                          onPressed: onPressed,
+                        ),
                       ),
                       Container(),
                     ],

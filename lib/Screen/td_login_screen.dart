@@ -5,18 +5,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:td_login_register/Core/error_list.dart';
 import 'package:td_login_register/Design/my_general_design.dart';
-import 'package:td_login_register/Design/my_text_style.dart';
 import 'package:td_login_register/Enum/app_state.dart';
 import 'package:td_login_register/Model/user_register_formular_model.dart';
 import 'package:td_login_register/Screen/register_screen_wrapper.dart';
 import 'package:td_login_register/Screen/td_register_screen.dart';
 import 'package:td_login_register/State/bloc/login_register_bloc.dart';
-import 'package:td_login_register/Widgets/buttons.dart';
 import 'package:td_login_register/Widgets/dialogs.dart';
-import 'package:td_login_register/Widgets/form_text_field.dart';
-import 'package:td_login_register/Widgets/google_sign_in_button.dart';
-import 'package:td_login_register/Widgets/remember_me_checkbox.dart';
-import 'package:td_login_register/Widgets/text_on_tap.dart';
+import 'package:td_login_register/Widgets/login_card.dart';
+import 'package:td_login_register/Widgets/my_header.dart';
 
 /// This is the login screen for the app.
 /// It is the first screen that is shown to the user.
@@ -46,6 +42,8 @@ class MyLoginScreen extends StatefulWidget {
   // Callback for help needed.
   final Function()? onHelp;
 
+  final String? privacyPolicyUrl;
+
   const MyLoginScreen({
     required this.firebaseAuth,
     required this.screenTitle,
@@ -55,6 +53,7 @@ class MyLoginScreen extends StatefulWidget {
     required this.onLogin,
     required this.onRegister,
     this.onHelp,
+    this.privacyPolicyUrl,
     super.key,
   });
 
@@ -69,7 +68,6 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   final TextEditingController emailController = TextEditingController(text: '');
   final TextEditingController passwordController =
       TextEditingController(text: '');
-  late bool _showRememberMe;
   bool _init = false;
 
   /// Sets the values of the email and password text fields.
@@ -92,14 +90,8 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   /// The [_rememberMeCheckBox] value is also set based on the stored value.
   @override
   void initState() {
-    if (kIsWeb) {
-      _showRememberMe = false;
-    } else {
-      _showRememberMe = true;
-    }
-    _showRememberMe = widget.showRememberMe;
-    context.read<LoginRegisterBloc>().add(InitializeEvent(widget.firebaseAuth));
     super.initState();
+    context.read<LoginRegisterBloc>().add(InitializeEvent(widget.firebaseAuth));
   }
 
   @override
@@ -112,6 +104,7 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
   void dispose() {
     emailController.dispose();
     passwordController.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -121,6 +114,7 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
     required String screenTitle,
     required String screenSubTitle,
     required String screenBackgroundImage,
+    String? privacyPolicyUrl,
     required Function({
       required UserRegisterFormularModel userRegisterFormularModel,
     }) onRegister,
@@ -133,6 +127,7 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
           screenBackgroundImage: screenBackgroundImage,
           onRegister: onRegister,
           firebaseAuth: widget.firebaseAuth,
+          privacyPolicyUrl: privacyPolicyUrl,
         ),
       ),
     ));
@@ -171,46 +166,49 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
 
   ///
   Future<void> _onGoogleSignIn() async {
-    context.read<LoginRegisterBloc>().add(GoogleSignInEvent());
+    context.read<LoginRegisterBloc>().add(const GoogleSignInEvent(
+          kIsWeb,
+        ));
   }
 
   ///
-  void _listener(BuildContext context, LoginRegisterState state) async {
+  Future<void> _listener(BuildContext context, LoginRegisterState state) async {
     if (state.appState == AppState.error) {
       if (state.errorMessage == ErrorList.getErrorMessage('1')) {
-        MyDialogs.errorDialogTwoButtons(
+        await MyDialogs.showErrorDialogTwoButtons(
           context: context,
           title: state.errorMessage.title,
           message: state.errorMessage.message,
-          onPressedLeft: () {
+          onConfirm: () {
             context
                 .read<LoginRegisterBloc>()
                 .add(const SendVerificationEmailEvent());
           },
         );
       } else {
-        MyDialogs.errorDialog(
+        await MyDialogs.showErrorDialog(
           context: context,
           title: state.errorMessage.title,
           message: state.errorMessage.message,
+          onPressed: _onResetState,
         );
       }
     } else if (state.appState == AppState.info) {
-      MyDialogs.infoDialog(
+      await MyDialogs.showInfoDialog(
         context: context,
         title: state.errorMessage.title,
         message: state.errorMessage.message,
+        onPressed: _onResetState,
       );
     } else if (state.appState == AppState.registerSuccess) {
       widget.onRegister(
           userRegisterFormularModel: state.userRegisterFormularModel);
-      await MyDialogs.infoDialog(
-          context: context,
-          title: 'Login',
-          message: 'You will be forwarded.',
-          onPressed: () {
-            widget.onLogin(email: state.userRegisterFormularModel.email);
-          });
+      await MyDialogs.showInfoDialog(
+        context: context,
+        title: 'Login',
+        message: 'You will be forwarded.',
+        onPressed: _onResetState,
+      );
     } else if (state.appState == AppState.loginSuccess) {
       widget.onLogin(email: state.userLoginFormularModel.email);
     }
@@ -221,6 +219,11 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
         password: state.userLoginFormularModel.password,
       );
     }
+  }
+
+  void _onResetState() {
+    context.read<LoginRegisterBloc>().add(const OnResetStateEvent());
+    Navigator.of(context).pop();
   }
 
   ///
@@ -253,49 +256,49 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
                         child: Container(
                           padding: const EdgeInsets.all(30),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.8),
+                            color: Theme.of(context)
+                                .colorScheme
+                                .surfaceContainerHighest
+                                .withValues(alpha: 0.95),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: BlocBuilder<LoginRegisterBloc,
                               LoginRegisterState>(
                             builder: (context, state) {
                               return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
-                                  ...header(widget.screenTitle,
-                                      widget.screenSubTitle),
+                                  MyHeader(
+                                    title: widget.screenTitle,
+                                    subtitle: widget.screenSubTitle,
+                                  ),
                                   MyGeneralDesign.heightSpacer(
                                       multiplicator: 3),
-                                  ..._userInput(),
-                                  MyGeneralDesign.heightSpacer(
-                                      multiplicator: 0),
-
-                                  // Remember Me
-                                  Row(
-                                    children: [
-                                      ..._rememberAndHelp(
-                                        _showRememberMe,
+                                  LoginCard(
+                                    emailController: emailController,
+                                    passwordController: passwordController,
+                                    rememberMe:
                                         state.userLoginFormularModel.rememberMe,
-                                        widget.onHelp,
-                                      ),
-                                    ],
-                                  ),
-                                  MyGeneralDesign.heightSpacer(
-                                      multiplicator: 4),
-                                  Center(
-                                    //padding: const EdgeInsets.only(left: 500),
-                                    child: _login(),
-                                  ),
-                                  MyGeneralDesign.heightSpacer(
-                                      multiplicator: 4),
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      _registerButton(),
-                                      _forgotPasswordButton(),
-                                    ],
-                                  ),
+                                    onRememberMeChanged: (bool? val) =>
+                                        _onRememberMe(rememberMe: val),
+                                    onLogin: () => _onEmailPasswordSignIn(
+                                      email: emailController.text,
+                                      password: passwordController.text,
+                                    ),
+                                    onRegister: () => _onRegister(
+                                      context: context,
+                                      screenTitle: widget.screenTitle,
+                                      screenSubTitle: widget.screenSubTitle,
+                                      screenBackgroundImage:
+                                          widget.screenBackgroundImage,
+                                      onRegister: widget.onRegister,
+                                      privacyPolicyUrl: widget.privacyPolicyUrl,
+                                    ),
+                                    onForgotPassword: () => _onForgotPassword(
+                                      email: emailController.text,
+                                    ),
+                                    onGoogleSignIn: _onGoogleSignIn,
+                                  )
                                 ],
                               );
                             },
@@ -314,123 +317,6 @@ class _MyLoginScreenState extends State<MyLoginScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  ///
-  Widget _login() {
-    return Column(
-      children: [
-        ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: double.infinity),
-            child: _loginButton()),
-        MyGeneralDesign.heightSpacer(multiplicator: 2),
-        ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: double.infinity),
-            child: GoogleSignInButton(onPressed: _onGoogleSignIn)),
-      ],
-    );
-  }
-
-  ///
-  List<Widget> header(String title, String subTitle) {
-    return [
-      Center(
-        child: Text(
-          title,
-          style: MyTextStyle.title,
-        ),
-      ),
-      Center(
-        child: Text(
-          subTitle,
-          style: MyTextStyle.subtitle,
-        ),
-      ),
-    ];
-  }
-
-  ///
-  List<Widget> _userInput() {
-    return [
-      FormTextField(
-        hintText: 'Enter Email',
-        controller: emailController,
-        autofocus: true,
-      ),
-      MyGeneralDesign.heightSpacer(multiplicator: 3),
-      FormTextField(
-        hintText: 'Enter Password',
-        obscureText: true,
-        controller: passwordController,
-      ),
-    ];
-  }
-
-  ///
-  List<Widget> _rememberAndHelp(
-    bool showRememberMe,
-    bool rememberMeCheckBoxValue,
-    Function()? onHelp,
-  ) {
-    return [
-      Visibility(
-        visible: showRememberMe,
-        child: RememberMeCheckbox(
-          onRememberMe: (bool? val) => _onRememberMe(rememberMe: val),
-          rememberMeCheckBoxValue: rememberMeCheckBoxValue,
-        ),
-      ),
-      Visibility(
-        visible: onHelp != null,
-        child: TextOnTap(
-          text: 'Need Help?',
-          onTap: onHelp,
-        ),
-      ),
-    ];
-  }
-
-  ///
-  TextButton _registerButton() {
-    return TextButton(
-      onPressed: () => _onRegister(
-        context: context,
-        screenTitle: widget.screenTitle,
-        screenSubTitle: widget.screenSubTitle,
-        screenBackgroundImage: widget.screenBackgroundImage,
-        onRegister: widget.onRegister,
-      ),
-      style: const ButtonStyle(),
-      child: const Text(
-        'Register',
-        textAlign: TextAlign.left,
-        style: MyTextStyle.button,
-      ),
-    );
-  }
-
-  ///
-  TextButton _forgotPasswordButton() {
-    return TextButton(
-      onPressed: () => _onForgotPassword(email: emailController.text),
-      child: const Text(
-        'ForgotPassword',
-        style: MyTextStyle.button,
-      ),
-    );
-  }
-
-  ///
-  Widget _loginButton() {
-    return MyButtons.cupertinoIconButton(
-      marginValue: 20,
-      onPressed: () => _onEmailPasswordSignIn(
-        email: emailController.text,
-        password: passwordController.text,
-      ),
-      icon: Icons.login,
-      text: 'Login',
     );
   }
 }

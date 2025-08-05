@@ -41,9 +41,8 @@ class AuthService {
       );
 
       return userCredential;
-    } on FirebaseAuthException catch (_) {
-      // Rethrow the exception to be handled by the caller.
-      rethrow;
+    } catch (e) {
+      throw Exception(e.toString());
     }
   }
 

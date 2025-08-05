@@ -1,22 +1,21 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:td_login_register/Design/my_general_design.dart';
 import 'package:td_login_register/Enum/app_state.dart';
 import 'package:td_login_register/Model/error_model.dart';
 import 'package:td_login_register/Model/user_register_formular_model.dart';
 import 'package:td_login_register/State/bloc/login_register_bloc.dart';
 import 'package:td_login_register/Utility/my_validators.dart';
-import 'package:td_login_register/Widgets/buttons.dart';
 import 'package:td_login_register/Widgets/dialogs.dart';
-import 'package:td_login_register/Widgets/form_text_field.dart';
-import 'package:td_login_register/Widgets/formular_input_widgets.dart';
+import 'package:td_login_register/Widgets/my_header.dart';
+import 'package:td_login_register/Widgets/register_card.dart';
 
 class MyRegisterScreen extends StatefulWidget {
   final String screenTitle;
   final String screenSubTitle;
   final String screenBackgroundImage;
   final FirebaseAuth firebaseAuth;
+  final String? privacyPolicyUrl;
 
   ///
   final Function({
@@ -30,6 +29,7 @@ class MyRegisterScreen extends StatefulWidget {
     required this.screenBackgroundImage,
     required this.firebaseAuth,
     required this.onRegister,
+    this.privacyPolicyUrl,
     super.key,
   });
 
@@ -116,7 +116,7 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
     if (!_dataUsage) {
       errorTextMap['dataUsage'] = ErrorMessageModel.uniqueError(
           'Data Usage', 'Please agree to the use of your data');
-      await MyDialogs.errorDialog(
+      await MyDialogs.showErrorDialog(
           context: context,
           title: 'Failure',
           message: errorTextMap['dataUsage']!.message);
@@ -176,19 +176,18 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
   ///
   void _listener(BuildContext context, LoginRegisterState state) async {
     if (state.appState == AppState.error) {
-      MyDialogs.errorDialog(
+      await MyDialogs.showErrorDialog(
         context: context,
         title: 'Error',
         message: state.errorMessage.message,
       );
     } else if (state.appState == AppState.registerSuccess) {
-      await MyDialogs.infoDialog(
+      await MyDialogs.showInfoDialog(
         context: context,
         title: 'Info',
         message: state.errorMessage.message,
         onPressed: _confirmRegistration,
       );
-      print('User registered');
       widget.onRegister(
         userRegisterFormularModel: state.userRegisterFormularModel,
       );
@@ -220,7 +219,7 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
         decoration: BoxDecoration(
           image: DecorationImage(
             image: AssetImage(widget.screenBackgroundImage),
-            fit: BoxFit.cover,
+            fit: BoxFit.fill,
           ),
         ),
         child: BlocListener<LoginRegisterBloc, LoginRegisterState>(
@@ -235,126 +234,66 @@ class _MyRegisterScreenState extends State<MyRegisterScreen> {
                   ),
                   Expanded(
                     flex: MediaQuery.of(context).size.width > 1000 ? 1 : 14,
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(35),
-                          margin: const EdgeInsets.all(40),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.8),
-                            borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      padding: const EdgeInsets.all(30),
+                      //margin: const EdgeInsets.all(40),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest
+                            .withValues(alpha: 0.95),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Column(
+                        children: [
+                          MyHeader(
+                            title: widget.screenTitle,
+                            subtitle: widget.screenSubTitle,
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Center(
-                                child: Text(
-                                  widget.screenTitle,
-                                  style: const TextStyle(
-                                      fontSize: 24,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                              Center(
-                                child: Text(
-                                  widget.screenSubTitle,
-                                  style: const TextStyle(fontSize: 16),
-                                ),
-                              ),
-                              MyGeneralDesign.heightSpacer(),
-                              FormTextField(
-                                hintText: 'Enter First Name',
-                                controller: _firstNameController,
-                                errorText: errorTextMap['firstName']?.message,
-                                autofocus: true,
-                              ),
-                              MyGeneralDesign.heightSpacer(),
-                              // Enter Last Name
-                              FormTextField(
-                                hintText: 'Enter Last Name',
-                                controller: _lastNameController,
-                                errorText: errorTextMap['lastName']?.message,
-                              ),
-                              MyGeneralDesign.heightSpacer(),
-                              // Enter Email
-                              FormTextField(
-                                hintText: 'Enter Email',
-                                controller: _emailController,
-                                errorText: errorTextMap['email']?.message,
-                              ),
-                              MyGeneralDesign.heightSpacer(),
-                              FormTextField(
-                                hintText: 'Enter Company Name',
-                                controller: _companyController,
-                                errorText: errorTextMap['company']?.message,
-                              ),
-                              MyGeneralDesign.heightSpacer(),
-                              FormTextField(
-                                hintText: 'Phone Number (optional)',
-                                controller: _phoneNumberController,
-                              ),
-                              MyGeneralDesign.heightSpacer(),
-                              FormTextField(
-                                hintText: 'Enter Password',
-                                controller: _passwordController,
-                                obscureText: true,
-                                errorText: errorTextMap['password']?.message,
-                              ),
-                              MyGeneralDesign.heightSpacer(),
-                              FormTextField(
-                                hintText: 'Enter Password Again',
-                                controller: _passwordVerificationController,
-                                obscureText: true,
-                              ),
+                          RegisterCard(
+                            screenTitle: widget.screenTitle,
+                            screenSubTitle: widget.screenSubTitle,
 
-                              MyGeneralDesign.heightSpacer(multiplicator: 1),
-                              MyFormularInputWidgets.myCheckbox(
-                                  label: ' I agree to the use \n of my data',
-                                  value: _dataUsage,
-                                  onChanged: (p0) {
-                                    setState(() {
-                                      _dataUsage = p0 ?? false;
-                                    });
-                                  }),
-                              MyGeneralDesign.heightSpacer(multiplicator: 2),
-                              Center(
-                                child: Column(
-                                  children: [
-                                    MyButtons.cupertinoIconButton(
-                                      marginValue: 0,
-                                      onPressed: () => _onRegister(
-                                        context: context,
-                                        firstName: _firstNameController.text,
-                                        lastName: _lastNameController.text,
-                                        email: _emailController.text,
-                                        password: _passwordController.text,
-                                        passwordVerification:
-                                            _passwordVerificationController
-                                                .text,
-                                        phoneNumber:
-                                            _phoneNumberController.text,
-                                        company: _companyController.text,
-                                        country: countryValue,
-                                        dataUsage: _dataUsage,
-                                      ),
-                                      icon: Icons.app_registration,
-                                      text: 'Register',
-                                    ),
-                                    MyGeneralDesign.heightSpacer(),
-                                    MyButtons.cupertinoIconButton(
-                                      marginValue: 0,
-                                      onPressed: _onCancel,
-                                      icon: Icons.cancel,
-                                      text: 'Cancel',
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              MyGeneralDesign.heightSpacer(multiplicator: 2),
-                            ],
+                            // pass all your controllers
+                            firstNameController: _firstNameController,
+                            lastNameController: _lastNameController,
+                            emailController: _emailController,
+                            companyController: _companyController,
+                            phoneNumberController: _phoneNumberController,
+                            passwordController: _passwordController,
+                            passwordVerificationController:
+                                _passwordVerificationController,
+
+                            errorTextMap: errorTextMap,
+
+                            // checkbox state & handler
+                            dataUsage: _dataUsage,
+                            onDataUsageChanged: (val) => setState(() {
+                              _dataUsage = val ?? false;
+                            }),
+                            privacyPolicyUrl: widget.privacyPolicyUrl,
+
+                            // country display
+                            countryValue: countryValue,
+
+                            // Register & Cancel callbacks
+                            onRegister: () => _onRegister(
+                              context: context,
+                              firstName: _firstNameController.text,
+                              lastName: _lastNameController.text,
+                              email: _emailController.text,
+                              password: _passwordController.text,
+                              passwordVerification:
+                                  _passwordVerificationController.text,
+                              phoneNumber: _phoneNumberController.text,
+                              company: _companyController.text,
+                              country: countryValue,
+                              dataUsage: _dataUsage,
+                            ),
+                            onCancel: _onCancel,
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                   Expanded(

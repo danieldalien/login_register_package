@@ -1,7 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:td_login_register/Enum/app_state.dart';
 import 'package:td_login_register/Model/error_model.dart';
 import 'package:td_login_register/Model/user_login_formular_model.dart';
@@ -27,6 +26,7 @@ class LoginRegisterBloc extends Bloc<LoginRegisterEvent, LoginRegisterState> {
     on<GoogleSignInEvent>(_onGoogleSignIn);
     on<EmailPasswordSignInEvent>(_onEmailPasswordSignIn);
     on<SendVerificationEmailEvent>(_onSendVerificationEmail);
+    on<OnResetStateEvent>(_onResetState);
   }
 
   ///
@@ -71,6 +71,13 @@ class LoginRegisterBloc extends Bloc<LoginRegisterEvent, LoginRegisterState> {
   ///
   void _onForgotPassword(
       ForgotPasswordEvent event, Emitter<LoginRegisterState> emit) {
+    if (event.email.isEmpty) {
+      emit(state.copyWith(
+        errorMessage: ErrorList.getErrorMessage('2'),
+        appState: AppState.error,
+      ));
+      return;
+    }
     // Send password reset email
     try {
       _auth.sendPasswordResetEmail(email: event.email);
@@ -125,7 +132,7 @@ class LoginRegisterBloc extends Bloc<LoginRegisterEvent, LoginRegisterState> {
       GoogleSignInEvent event, Emitter<LoginRegisterState> emit) async {
     try {
       UserCredential? credential;
-      if (kIsWeb) {
+      if (event.isWeb) {
         GoogleAuthProvider googleProvider = GoogleAuthProvider();
         credential =
             await FirebaseAuth.instance.signInWithPopup(googleProvider);
@@ -285,5 +292,14 @@ class LoginRegisterBloc extends Bloc<LoginRegisterEvent, LoginRegisterState> {
         'Error storing user data',
       );
     }
+  }
+
+  ///
+  void _onResetState(
+      OnResetStateEvent event, Emitter<LoginRegisterState> emit) {
+    emit(state.copyWith(
+      appState: AppState.idle,
+      errorMessage: ErrorMessageModel.empty(),
+    ));
   }
 }
