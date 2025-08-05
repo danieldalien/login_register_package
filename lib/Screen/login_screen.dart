@@ -8,7 +8,7 @@ import 'package:td_login_register/Design/my_general_design.dart';
 import 'package:td_login_register/Enum/app_state.dart';
 import 'package:td_login_register/Model/user_register_formular_model.dart';
 import 'package:td_login_register/Screen/register_screen_wrapper.dart';
-import 'package:td_login_register/Screen/td_register_screen.dart';
+import 'package:td_login_register/Screen/register_screen.dart';
 import 'package:td_login_register/State/bloc/login_register_bloc.dart';
 import 'package:td_login_register/Widgets/dialogs.dart';
 import 'package:td_login_register/Widgets/login_card.dart';
